@@ -34,22 +34,24 @@ def main(argv):
     last = max(dates); y, m = last.year, last.month
     net = collections.defaultdict(float)
     for r, d in zip(rows, dates):
-        if (d.year, d.month) == (y, m):
+        if (d.year, d.month) == (y, m) or (last - d).days < 7:
             net[(loc_name(r["Location"]), d)] += float(r["Net Revenue"] or 0)
 
     # 1. trackers
     dow_before = open(DOW).read()
     for name, slug in TRACKED.items():
-        ds = sorted(d for (n, d) in net if n == name)
-        if days: ds = ds[-days:]
-        month_dir = os.path.join(REPO, "" if slug == "plantation" else f"stores/{slug}/", D.date(y, m, 1).strftime("%B").lower())
-        if not ds or not os.path.exists(os.path.join(month_dir, "index.html")):
-            if ds: print(f"{name}: no {D.date(y,m,1):%B} tracker yet (tools/new_month.py), skipped")
-            continue
-        for d in ds:
-            out = subprocess.run([sys.executable, os.path.join(REPO, "update_trackers.py"), REPO, d.isoformat(), f"{net[(name, d)]:.2f}", slug], capture_output=True, text=True)
-            if out.returncode: print(name, d, out.stdout, out.stderr); return 1
-        print(f"{name}: tracker updated for {len(ds)} days through {ds[-1]:%m/%d}")
+        ds_all = sorted(d for (n, d) in net if n == name)
+        if days: ds_all = ds_all[-days:]
+        for ym in sorted({(d.year, d.month) for d in ds_all}):
+            ds = [d for d in ds_all if (d.year, d.month) == ym]
+            month_dir = os.path.join(REPO, "" if slug == "plantation" else f"stores/{slug}/", D.date(ym[0], ym[1], 1).strftime("%B").lower())
+            if not os.path.exists(os.path.join(month_dir, "index.html")):
+                if ym == (y, m): print(f"{name}: no {D.date(y,m,1):%B} tracker yet (tools/new_month.py), skipped")
+                continue
+            for d in ds:
+                out = subprocess.run([sys.executable, os.path.join(REPO, "update_trackers.py"), REPO, d.isoformat(), f"{net[(name, d)]:.2f}", slug], capture_output=True, text=True)
+                if out.returncode: print(name, d, out.stdout, out.stderr); return 1
+            print(f"{name}: {D.date(ym[0], ym[1], 1):%B} tracker updated for {len(ds)} days through {ds[-1]:%m/%d}")
     open(DOW, "w").write(dow_before)  # update_trackers also edits the DOW page; it is rebuilt below instead
 
     # 2. day-of-week data
@@ -60,7 +62,16 @@ def main(argv):
     s = open(DOW).read()
     old = json.loads(re.search(r"const DATA_BY_LOC = (.*?);\n", s).group(1)); new = json.loads(mnew.group(1))
     cut = f"{m:02d}"
-    changed = [(L, r[0]) for L in old for r in old[L] if r[0] < cut and r not in new.get(L, [])]
+    prev_last = None                                   # last day in the previously committed data/mytime.csv
+    try:
+        prev = subprocess.run(["git", "-C", REPO, "show", "HEAD:data/mytime.csv"], capture_output=True, text=True, check=True).stdout
+        pd = [D.datetime.strptime(r["Date"][:10].split(" ")[0], "%m/%d/%Y").date() for r in csv.DictReader(prev.splitlines())]
+        prev_last = f"{max(pd):%m-%d}"
+    except Exception:
+        pass
+    changed = [(L, r[0]) for L in old for r in old[L] if r[0] < cut and (prev_last is None or r[0] <= prev_last) and r not in new.get(L, [])]
+    replaced = [(L, r[0]) for L in old for r in old[L] if r[0] < cut and prev_last and r[0] > prev_last and r not in new.get(L, [])]
+    if replaced: print(f"manager-reported days replaced by MyTime: {replaced}")
     if changed:
         print(f"ABORT: {len(changed)} rows before {cut}/01 changed, e.g. {changed[:5]}. Check the export."); return 1
     s = re.sub(r"const DATA_BY_LOC = .*?;\n", lambda _: "const DATA_BY_LOC = " + mnew.group(1) + ";\n", s, count=1)

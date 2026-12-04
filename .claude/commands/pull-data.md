@@ -1,4 +1,4 @@
-Pull the latest MyTime exports yourself, then run the normal update. Bryan switches MyTime logins for the PBG part; you never type a password.
+Pull the latest MyTime exports yourself, then run the normal update. Bryan switches MyTime logins for the PBG and Boca parts; you never type a password. Bryan may download a file himself while you work: check `~/Downloads` for a fresh `revenue_time_series.*.csv` covering the dates before clicking Download, and use it if its stores and dates match.
 
 Use Claude in Chrome (Bryan's signed-in Chrome). Exports land in `~/Downloads`.
 
@@ -11,9 +11,12 @@ Date range: the last 3 days through today (or the dates in $ARGUMENTS). After 9 
 2. **PBG login (PBG East, PBG Northlake).**
    - Ask Bryan to switch: account menu (top right) → **Switch User**, sign in to the PBG login, and tell you when done. Wait for his word. Never enter or ask for the password.
    - Repeat the Daily Revenue export for the same dates. Check the file has only the two PBG stores.
+3. **Boca login (Boca Raton).**
+   - Ask Bryan to **Switch User** to the Boca login and wait for his word.
+   - Repeat the export for the same dates. Check the file has only Boca Raton.
    - Ask Bryan to switch back to the main login.
-3. **Move the files.** `mv` each new CSV from `~/Downloads` into the Revenue Analysis folder (see CLAUDE.md for the path). Add ` PBG` before `.csv` on the PBG file. `mv` keeps the modified time, which `merge_exports.py` uses for its before-9-PM check. Delete only the duplicate `(1)` copy you made, nothing else in Downloads.
-4. **Skip if nothing changed.** If an export has the same rows as the last one already merged (compare with `csv.DictReader`; column order can differ), say so.
-5. Follow `/update-revenue` from step 3 with these files, and report the same way.
+4. **Move the files.** `mv` each new CSV from `~/Downloads` into the Revenue Analysis folder (see CLAUDE.md for the path). Add ` PBG` before `.csv` on the PBG file and ` BR` on the Boca file. `mv` keeps the modified time, which `merge_exports.py` uses for its before-9-PM check. Delete only the duplicate `(1)` copy you made, nothing else in Downloads.
+5. **Skip if nothing changed.** If an export has the same rows as the last one already merged (compare with `csv.DictReader`; column order can differ), say so.
+6. Follow `/update-data` from step 3 with these files, and report the same way.
 
 The column order differs between the By Date and By Location views; `merge_exports.py` reads columns by name, so either is fine.

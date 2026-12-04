@@ -58,5 +58,11 @@
     "membership": 8089.5,
     "non_membership": 8420.5,
     "active_days": 31
+  },
+  "2026-11": {
+    "total": 16363.81,
+    "membership": 7687.75,
+    "non_membership": 8676.06,
+    "active_days": 27
   }
 }

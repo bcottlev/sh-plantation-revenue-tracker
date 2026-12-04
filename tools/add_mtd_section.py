@@ -186,15 +186,18 @@ JS = r'''
 <script>
 /* ---- month to date section: built from DATA_BY_LOC on this page ---- */
 (function(){
-  const STORES = Object.keys(DATA_BY_LOC).filter(s => (DATA_BY_LOC[s] || []).length);
+  const ALL = Object.keys(DATA_BY_LOC).filter(s => (DATA_BY_LOC[s] || []).length);
+  const rowM = s => +DATA_BY_LOC[s][DATA_BY_LOC[s].length-1][0].slice(0,2), newestM = Math.max(0, ...ALL.map(rowM));
+  const STALE = ALL.filter(s => rowM(s) < newestM);          // a store with no rows yet in the newest month (export missing): left out of tiles and totals, not shown as $0
+  const STORES = ALL.filter(s => !STALE.includes(s));
   if (!STORES.length) { document.getElementById("mtd").style.display = "none"; return; }
   const MN = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
   const DNS = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
   const HOLI = new Set(["01-01","11-26","12-25"]);           // closed at every scenter (2026)
   const CLOSED_DOW = {"PBG Northlake":[0]};                  // JS getDay(): 0 = Sunday
   const CHECKED = __CHECKED__;                               // low days confirmed real (data/checked_days.json): no "check data" flag
-  const DEF_T = {"Plantation":34000,"PBG East":28500,"PBG Northlake":17000};
-  const GROUPS = [["Total system",STORES],["Broward (Plantation + Cooper City)",["Plantation","Cooper City"]],["PBG (East + Northlake)",["PBG East","PBG Northlake"]],["Palm Beach County",["Wellington","Lake Worth","West Palm Beach","Boynton Beach","Boca Raton West"]]]
+  const DEF_T = {};
+  const GROUPS = [["Total system",STORES],["Broward (Plantation + Cooper City)",["Plantation","Cooper City"]],["PBG (East + Northlake)",["PBG East","PBG Northlake"]],["Palm Beach County",["Wellington","Lake Worth","West Palm Beach","Boynton Beach","Boca Raton"]]]
     .map(([n,l]) => [n, l.filter(s => STORES.includes(s))]).filter(g => g[1].length > 1);
   // day grid: G[store][month] = {net:[31], mem:[31], has:[31]}
   const G = {}; let lastM = 0, lastD = 0;
@@ -328,6 +331,9 @@ JS = r'''
   }
   // ---------- store tiles ----------
   const netOn = (s, dt) => { const g = G[s][dt.getMonth()+1]; return g && g.has[dt.getDate()-1] ? g.net[dt.getDate()-1] : null; };
+  const floorOn = (s, dt) => { const g = G[s][dt.getMonth()+1]; return g && g.has[dt.getDate()-1] ? g.net[dt.getDate()-1] - g.mem[dt.getDate()-1] : null; };   // net without memberships
+  const dayVal = (s, dt) => dt.getDate() === 1 ? floorOn(s, dt) : netOn(s, dt);          // the 1st is billing day: show it without memberships
+  const pairOn = (s, a, b) => a.getDate() === 1 || b.getDate() === 1 ? [floorOn(s, a), floorOn(s, b)] : [netOn(s, a), netOn(s, b)];   // like for like when either side is the 1st
   const lastDate = s => { const r = DATA_BY_LOC[s][DATA_BY_LOC[s].length-1]; return new Date(YEAR, +r[0].slice(0,2)-1, +r[0].slice(3,5)); };
   const addD = (dt, n) => new Date(dt.getFullYear(), dt.getMonth(), dt.getDate() + n);
   const lab = dt => DNS[dt.getDay()] + " " + (dt.getMonth()+1) + "/" + dt.getDate();
@@ -339,14 +345,14 @@ JS = r'''
   }
   function tileData(s){
     const m = model(s), proj = m.mid, diff = proj - m.T.t, cls = diff >= 0 ? "g" : diff >= -0.05 * m.T.t ? "a" : "r";
-    const ld = lastDate(s), lv = netOn(s, ld) ?? 0, pv = netOn(s, addD(ld, -7));
+    const ld = lastDate(s), lv = dayVal(s, ld) ?? 0, [lc0, pv] = pairOn(s, ld, addD(ld, -7));
     const W = wstats(s), flags = [];
     for (let i = 6; i >= 0; i--) { const dt = addD(ld, -i); if (dt.getDate() === 1) continue; const v = netOn(s, dt), k = kind(s, dt), nrm = W[wdIdx(dt)].m;
       const iso = `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,"0")}-${String(dt.getDate()).padStart(2,"0")}`;
       if (k !== "closed" && !(CHECKED[s] || {})[iso] && nrm > 300 && (v == null || v < nrm * 0.4)) flags.push(`${lab(dt)} shows ${fmt(v || 0)} (6-wk avg ${fmt(nrm)}): store closed, or sales missing from the export?`); }
     const cmp = CMPS.slice(0,2).map(mm => { const a = sum([s], CUR, THRU), b = has(s, mm) ? sum([s], mm, THRU) : 0; return b ? `vs ${MN[mm-1]} ${pct(a,b) > 0 ? "+" : ""}${pct(a,b)}%` : null; }).filter(Boolean);
     const fl = floorDay(s, CUR, THRU), fp = has(s, CUR-1) ? floorDay(s, CUR-1, DIM(CUR-1)) : null;
-    return {m, proj, diff, cls, ld, lv, pv, flags, cmp, share: expShare(s), fl, fp};
+    return {m, proj, diff, cls, ld, lv, lc0, pv, flags, cmp, share: expShare(s), fl, fp};
   }
   function floorDay(s, mm, to){                          // avg net per traded day, leaving out the 1st (membership billing)
     const g = G[s][mm]; if (!g) return null; let t = 0, n = 0;
@@ -357,19 +363,21 @@ JS = r'''
   let OPEN = {}; try { OPEN = JSON.parse(localStorage.getItem("dow.tiles") || "{}"); } catch (e) {}
   const TXT = {};
   function weekRows(s, ld){
-    const rows = []; for (let i = 6; i >= 0; i--) { const dt = addD(ld, -i); if (dt.getDate() === 1) continue;
-      const back = [1,2,3].map(w => { const d = addD(dt, -7*w); return {w, d, v: d.getDate() === 1 ? null : netOn(s, d), lm: d.getMonth() !== dt.getMonth()}; });
-      rows.push({dt, c: netOn(s, dt), back, p: back[0].v}); }
+    const rows = []; for (let i = 6; i >= 0; i--) { const dt = addD(ld, -i), first = dt.getDate() === 1;
+      const back = [1,2,3].map(w => { const d = addD(dt, -7*w); return {w, d, v: first ? floorOn(s, d) : dayVal(s, d), nm: first || d.getDate() === 1, lm: d.getMonth() !== dt.getMonth()}; });
+      const [cc, p] = pairOn(s, dt, back[0].d);
+      rows.push({dt, first, c: dayVal(s, dt), cc, back, p}); }
     const mx0 = Math.max(1000, ...rows.flatMap(r => [r.c || 0, ...r.back.map(x => x.v || 0)])), mx = Math.ceil(mx0 * 1.08 / 500) * 500, P = v => Math.max(0, Math.min(100, v / mx * 100));
-    const html = rows.map(r => { const ch = r.c != null && r.p ? Math.round((r.c / r.p - 1) * 100) : null;
+    const nt = v => v ? " (without memberships)" : "";
+    const html = rows.map(r => { const ch = r.cc != null && r.p > 0 ? Math.round((r.cc / r.p - 1) * 100) : null;
       const bk = r.back.filter(x => x.v != null).map(x => x.lm
         ? `<b class="lm" style="width:${P(x.v)}%"><span>${MN[x.d.getMonth()]} ${x.d.getDate()}</span></b>`
-        : `<b class="w${x.w}" style="width:${P(x.v)}%" title="${lab(x.d)}: ${fmt(x.v)}"></b>`).join("");
-      return `<div class="dl">${DNS[r.dt.getDay()]} <span class="md">${r.dt.getMonth()+1}/</span>${r.dt.getDate()}</div><div class="bars"><u class="l" style="left:${P(500)}%"></u><u class="h" style="left:${P(1000)}%"></u><b class="c" style="width:${P(r.c || 0)}%" title="${lab(r.dt)}: ${fmt(r.c || 0)}"></b>${bk}</div>
+        : `<b class="w${x.w}" style="width:${P(x.v)}%" title="${lab(x.d)}: ${fmt(x.v)}${nt(x.nm)}"></b>`).join("");
+      return `<div class="dl">${DNS[r.dt.getDay()]} <span class="md">${r.dt.getMonth()+1}/</span>${r.dt.getDate()}${r.first ? "*" : ""}</div><div class="bars"><u class="l" style="left:${P(500)}%"></u><u class="h" style="left:${P(1000)}%"></u><b class="c" style="width:${P(r.c || 0)}%" title="${lab(r.dt)}: ${fmt(r.c || 0)}${nt(r.first)}"></b>${bk}</div>
         <div class="vv">${r.c == null ? "—" : fmt(r.c)}${ch == null ? "" : `<em class="${ch >= 0 ? "up" : "down"}">${ch > 0 ? "+" : ""}${ch}%</em>`}</div>`; }).join("");
     const ax = [0, 500, 1000, mx].filter((v,i,a) => a.indexOf(v) === i).map(v => `<span class="${v === 500 ? "l" : v === 1000 ? "h" : ""}" style="left:${P(v)}%">${fmt(v)}</span>`).join("");
-    const both = rows.filter(r => r.c != null && r.p != null), sc = both.reduce((a,r) => a + r.c, 0), sp = both.reduce((a,r) => a + r.p, 0);
-    return {html, ax, sc, sp};
+    const both = rows.filter(r => r.cc != null && r.p != null), sc = both.reduce((a,r) => a + r.cc, 0), sp = both.reduce((a,r) => a + r.p, 0);
+    return {html, ax, sc, sp, first: rows.find(r => r.first)};
   }
   function tiles(){
     const T = STORES.map(s => ({s, ...tileData(s)})).sort((a,b) => a.diff - b.diff);
@@ -380,9 +388,9 @@ JS = r'''
     const wm = (() => { const pm = CMPS[0]; let e = 0; STORES.forEach(s => { const g = G[s][pm]; if (!g) return; const by = Array.from({length:7}, () => []);
       for (let d = 2; d <= DIM(pm); d++) if (g.has[d-1]) by[wdIdx(new Date(YEAR, pm-1, d))].push(g.net[d-1]);
       e += g.net[0]; for (let d = 2; d <= THRU; d++) { const l = by[wdIdx(new Date(YEAR, CUR-1, d))]; if (l.length) e += l.reduce((a,b) => a+b, 0) / l.length; } }); return e; })();
-    document.getElementById("mtd-sub").innerHTML = `System ${fmt(n)} month to date · projected <b>${fmt(sysProj)}</b> vs ${fmt(sysT)} target · vs ${MN[CMPS[0]-1]} ${pc(pct(n, c))} (same dates) / ${pc(pct(n, wm))} weekday-matched`;
+    document.getElementById("mtd-sub").innerHTML = `System ${fmt(n)} month to date · projected <b>${fmt(sysProj)}</b> vs ${fmt(sysT)} target · vs ${MN[CMPS[0]-1]} ${pc(pct(n, c))} (same dates) / ${pc(pct(n, wm))} weekday-matched${STALE.length ? ` · not included until its ${MN[newestM-1]} data is in: ${STALE.map(x => { const d = lastDate(x); return x + " (data stops " + (d.getMonth()+1) + "/" + d.getDate() + ")"; }).join(", ")}` : ""}`;
     document.getElementById("mtd-tiles").innerHTML = T.map((t, i) => {
-      const m = t.m, wk = weekRows(t.s, t.ld), fill = Math.min(100, m.mtd / m.T.t * 100), lc = t.pv ? Math.round((t.lv / t.pv - 1) * 100) : null;
+      const m = t.m, wk = weekRows(t.s, t.ld), fill = Math.min(100, m.mtd / m.T.t * 100), lc = t.pv > 0 && t.lc0 != null ? Math.round((t.lc0 / t.pv - 1) * 100) : null;
       const S = d => lab(d.dt);
       const big = Math.max(...m.days.map(x => x.tgt), 0);
       let run = m.mtd; m.days.forEach(x => { if (x.k !== "closed") run += x.tgt; x.cum = run; });
@@ -390,12 +398,13 @@ JS = r'''
         : `<div class="mtd-day${x.tgt === big ? " big" : ""}"><div class="w">${S(x)}${x.k === "sat" ? " ★" : ""}</div><div class="v">${fmt(x.tgt)}</div><div class="x">${x.k === "sat" ? "holiday eve" : "6-wk avg " + fmt(x.base)}</div><div class="cu">→ ${"$" + (x.cum / 1000).toFixed(1)}k total</div></div>`).join("");
       TXT[t.s] = `*${t.s} · ${MN[CUR-1]} targets*\nSo far: ${fmt(m.mtd)} · Target: ${fmt(m.T.t)}${m.gap > 0 ? ` · ${fmt(m.gap)} to go` : " ✅"}\n` + m.days.filter(x => x.k !== "closed").map(x => `${S(x)}: ${fmt(x.tgt)}${x.k === "sat" ? " (holiday eve)" : ""} → ${fmt(x.cum)} total`).join("\n");
       return `<div class="tile${OPEN[t.s] ? " open" : ""}" data-s="${t.s}">
-        <button type="button" class="th" aria-expanded="${!!OPEN[t.s]}"><span class="tn">${t.s}<i>▾</i></span><span class="ld">${DNS[t.ld.getDay()]} <b>${fmt(t.lv)}</b>${lc == null ? "" : ` ${pc(lc)} vs ${(addD(t.ld, -7).getMonth()+1) + "/" + addD(t.ld, -7).getDate()}`}${t.flags.length ? ` · <span class="flag">check data</span>` : ""}</span><span class="gap ${t.cls}">${kd(t.diff)} at pace</span></button>
+        <button type="button" class="th" aria-expanded="${!!OPEN[t.s]}"><span class="tn">${t.s}<i>▾</i></span><span class="ld">${DNS[t.ld.getDay()]} <b>${fmt(t.lv)}</b>${t.ld.getDate() === 1 ? " excl. memberships" : ""}${lc == null ? "" : ` ${pc(lc)} vs ${(addD(t.ld, -7).getMonth()+1) + "/" + addD(t.ld, -7).getDate()}`}${t.flags.length ? ` · <span class="flag">check data</span>` : ""}</span><span class="gap ${t.cls}">${kd(t.diff)} at pace</span></button>
         <div class="pb" title="Tick = where the store normally is by the ${ord(THRU)} (${Math.round(t.share*100)}% of target)"><span class="f ${t.cls}" style="width:${fill}%"></span><span class="k" style="left:${Math.min(100, t.share*100)}%"></span></div>
         <div class="ft"><span>${fmt(m.mtd)} of ${fmt(m.T.t)} (${Math.round(m.mtd / m.T.t * 100)}%) · <span title="Day ${THRU} of ${DIM(CUR)}">month ${Math.round(THRU / DIM(CUR) * 100)}% done</span>${t.fl && t.fl > 200 ? ` · <span class="fl" title="Average per traded day, leaving out the 1st's billing${t.fp ? `; ${MN[CUR-2]} was ${fmt(t.fp)}` : ""}">Floor <b>${fmt(t.fl)}/day</b>${t.fp ? ` ${pc(pct(t.fl, t.fp))}` : ""}</span>` : ""}</span><span>${t.cmp.join(" · ")}</span></div>
         <div class="body">
           <div class="tw-leg"><span><i style="background:var(--skye)"></i>This week</span><span><i class="w1"></i>1 wk ago</span><span><i class="w2"></i>2 wks ago</span><span><i class="w3"></i>3 wks ago</span><span><i class="lm"></i>Last month</span></div>
           <div class="tw">${wk.html}<span></span><div class="tw-ax">${wk.ax}</div><span></span></div>
+          ${wk.first ? `<p class="sum">* ${lab(wk.first.dt)} is membership billing day: memberships are taken out of it and of the days it is compared with.</p>` : ""}
           <p class="sum">Matching days ${fmt(wk.sc)} vs ${fmt(wk.sp)} the week before ${wk.sp ? pc(pct(wk.sc, wk.sp)) : ""}</p>
           ${t.flags.map(f => `<p class="warn">⚠ ${f}</p>`).join("")}
           <p class="sub2">Rest of ${MN[CUR-1]} · ${m.gap > 0 ? `${fmt(m.gap)} to go, ${liftTxt(m).replace(/<\/?b>/g, "")}` : "target reached"} · target ${m.T.src}</p>

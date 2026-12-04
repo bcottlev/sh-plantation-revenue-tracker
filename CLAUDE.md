@@ -19,7 +19,9 @@ GitHub `bcottlev/sh-plantation-revenue-tracker`. Every push to `main` deploys to
 - **Role names:** MA is now Wellness Coordinator. VMA is now VWC (Virtual Wellness Coordinator); the page and scripts say VWC everywhere (11/26), though Slack channels may still say VMA. Alina, the Plantation manager, shows up in Slack as "Nina Mariel".
 - **MyTime is the revenue source of truth.** Never enter an estimated figure.
 
-## Daily workflow: Bryan says "uploaded new data"
+## Daily workflow: Bryan says "uploaded new data" (or types `/update-data`)
+
+`/update-data` (`.claude/commands/update-data.md`) is the full routine and the source of truth: merge, refresh, new-month check, page check, data flags, comparison table, artifact, then push after Bryan says yes. The commands below are its core. `/update-revenue` points at it; `/pull-data` fetches the exports first.
 
 MyTime exports (Reports → Revenue Time Series → CSV) land in his iCloud folder:
 
@@ -36,8 +38,8 @@ git add -A data day-of-week planner november stores && git commit -m "Data throu
 ```
 
 - **Merge rule:** each export replaces its own date range for its own locations.
-- **Late or early exports:** if an export was saved before 9 PM ET on its last date, that day may be partial and `merge_exports.py` warns. Bryan's call; usually keep the day and say it may change. Use `--drop-open-day` to leave it out.
-- **Safety check:** `refresh_pages.py` aborts if any row from a previous month would change.
+- **Late or early exports:** if an export was saved before 9 PM ET on its last date, that day may be partial and `merge_exports.py` warns. Evening save: keep the day and say it may change. Saved after midnight (the day has only a few tickets): use `--drop-open-day` to leave it out, after `git checkout -- data/mytime.csv` if it is already merged.
+- **Safety check:** `refresh_pages.py` aborts if a row from a previous month would change for a day MyTime already had. Days that only the Slack bot had entered (manager EoS revenue, after the last export) are replaced by MyTime's numbers and printed as "manager-reported days replaced". It also corrects the last week of the previous month in that month's trackers (month-end days).
 
 ### Bryan says "pull the data": export it yourself
 
@@ -108,10 +110,13 @@ The month-to-date section (CSS, HTML and JS) lives entirely in **`tools/add_mtd_
 
 | Store | Monthly target | Basis |
 |---|---|---|
-| Plantation | $34,000 | Alina's bonus target |
-| PBG East | $28,500 | Tori's bonus target |
-| PBG Northlake | $17,000 | Tori's bonus target |
+| Plantation | Dec $38,100 (Nov $34,000) | Dec: Nov actual +10%, per Bryan 12/2 (Nov was Alina's bonus target) |
+| PBG East | Dec $33,200 (Nov $28,500) | Dec: Nov actual +10% (Nov was Tori's bonus target) |
+| PBG Northlake | Dec $18,000 (Nov $17,000) | Dec: Nov actual +10% (Nov was Tori's bonus target) |
+| Cooper City | Dec $3,000 | Nov actual +10% |
 | Others | prior month × 1.1, rounded to $100 | default |
+
+Bryan set every store to prior month +10% for December, so `DEF_T` (bonus-target overrides) is empty. Ask each month whether bonus targets apply before putting numbers back in it.
 
 - **Where they live today:**
   - `DEF_T` in `tools/add_mtd_section.py`
@@ -158,6 +163,6 @@ Netlify paused production deploys on 11/24/2026 after the account ran out of cre
 
 - **Targets:** one targets file, and Bryan to confirm the Palm Beach County targets.
 - **Slack bot:** PBG East's projection in the Slack bot is overstated.
-- **Boca Raton West:** missing from the MyTime exports; ask Bryan for an export that includes it.
-- **Cooper City:** opens Dec 2. Create its December tracker and turn on its EOS reminder from that date.
+- **Boca Raton ("Boca Raton 9858 Glades Rd", called Boca Raton West elsewhere):** now in `data/mytime.csv` for 2026 (exports named `… BR.csv`, from a separate login; Bryan uploaded Jan–Nov on 12/2). Needs a Boca export with each update; until its newest-month rows are in, the tiles, totals and comparison table leave it out and say so. The 2023–2025 BR files are in the Revenue Analysis folder, not merged (`mytime.csv` is 2026 only, and this repo is public).
+- **Cooper City:** December tracker created 12/2 (target $3,000). EOS reminder starts Dec 2.
 - **Store schedules:** Plantation is open 7 days. Some Palm Beach County stores take little or nothing on Mondays (West Palm Beach averages about $110), so check that store's own Monday normal before flagging a low Monday.
