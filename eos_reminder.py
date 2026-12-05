@@ -16,12 +16,12 @@ POST = os.environ.get("POST") == "1"
 LOOKBACK = 7   # also flag earlier open days still missing within this many days
 
 # store -> (channel the report is submitted to, Slack ids to tag, weekdays closed: Mon=0..Sun=6)
-TORI, NINA, HOLLY = "U0BQ69DSRRQ", "U0B241C3J5D", "U09QJMJQPU7"
+TORI, HOLLY = "U0BQ69DSRRQ", "U09QJMJQPU7"
 STORES = {
     "Plantation":    ("C0C9WCYKX8A", HOLLY, set()),
     "PBG East":      ("C0CBZGMS9MW", TORI, set()),
     "PBG Northlake": ("C0CBZGMS9MW", TORI, {6}),
-    "Cooper City":   ("C0CAZSK43V3", NINA, set()),
+    "Cooper City":   ("C0CAZSK43V3", "", set()),       # no tag: Nina left the company (Dec 2026)
 }
 OPENS = {"Cooper City": datetime.date(2026, 12, 2)}   # not checked before opening day
 # every channel a manager report has ever been posted to (a report anywhere counts)

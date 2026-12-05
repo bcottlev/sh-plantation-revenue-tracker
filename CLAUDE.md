@@ -139,7 +139,7 @@ Netlify paused production deploys on 11/24/2026 after the account ran out of cre
 | Workflow | What it does |
 |---|---|
 | `daily-slack-report.yml` | "Revenue Bot" posts in #plantation-revenue-updates `C0C9WCYKX8A`, #pbg-revenue-updates `C0CBZGMS9MW` and #cooper-city-revenue-updates `C0CAZSK43V3`. Day N comes from the latest entry's calendar day. Known issue: PBG East's projection is overstated because day 1 is treated as billing. |
-| `eos-reminder.yml` + `eos_reminder.py` | At 8 PM it posts a one-line note to a store channel only when a manager End-of-Shift SM report is missing (last 7 days). Tags: Tori for both PBG stores; Holly for Plantation (Nina removed 11/29); Cooper City (Nina) from Dec 2. Input `post` defaults to false. |
+| `eos-reminder.yml` + `eos_reminder.py` | At 8 PM it posts a one-line note to a store channel only when a manager End-of-Shift SM report is missing (last 7 days). Tags: Tori for both PBG stores; Holly for Plantation; nobody for Cooper City, checked from Dec 2 (Nina left the company, Dec 2026). Input `post` defaults to false. |
 | `pull-eos-desk.yml`, `pull-slack-revenue.yml` | Desk roster and manager revenue from the Slack reports. |
 | `fact-api-daily.yml`, `ringcentral-archive.yml` | Corporate FACT API pull and RingCentral call archive. |
 | `update-tracker.yml` | Tracker entry. |
