@@ -84,6 +84,8 @@ def main(argv):
     subprocess.run([sys.executable, os.path.join(T, "add_health_section.py"), DOW], check=True)
     # 4. planner copy
     subprocess.run([sys.executable, os.path.join(T, "build_planner.py")], check=True)
+    # 5. feed for the iPhone revenue widget
+    subprocess.run([sys.executable, os.path.join(T, "build_widget_feed.py")], check=True)
     return 0
 
 if __name__ == "__main__":

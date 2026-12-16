@@ -147,6 +147,7 @@ body.dark .mtd-tip{background:#30302E;border-color:#3A3936;box-shadow:0 4px 14px
 body.dark .mtd-trk .mt{background:#C2C0B6}body.dark .mtd-day.next{background:#30302E}
 body.dark .mtd-t tr.grp td{border-top-color:#5A5955}body.dark .mtd-pre{background:#262624}
 @media (max-width:560px){
+ .tw-ax span:first-child{display:none}.tw-ax span.l{transform:translateX(-90%)}.tw-ax span.h{transform:translateX(-25%)}
  .mtd-row{grid-template-columns:minmax(0,1fr);gap:5px}.mtd-row .rt{text-align:left}.mtd-axis .rt,.mtd-axis>div:first-child{display:none}
  .mtd-days{grid-template-columns:repeat(3,minmax(0,1fr))}
  .mtd-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -196,7 +197,7 @@ JS = r'''
   const HOLI = new Set(["01-01","11-26","12-25"]);           // closed at every scenter (2026)
   const CLOSED_DOW = {"PBG Northlake":[0]};                  // JS getDay(): 0 = Sunday
   const CHECKED = __CHECKED__;                               // low days confirmed real (data/checked_days.json): no "check data" flag
-  const DEF_T = {};
+  const DEF_T = {"Cooper City":10500};
   const GROUPS = [["Total system",STORES],["Broward (Plantation + Cooper City)",["Plantation","Cooper City"]],["PBG (East + Northlake)",["PBG East","PBG Northlake"]],["Palm Beach County",["Wellington","Lake Worth","West Palm Beach","Boynton Beach","Boca Raton"]]]
     .map(([n,l]) => [n, l.filter(s => STORES.includes(s))]).filter(g => g[1].length > 1);
   // day grid: G[store][month] = {net:[31], mem:[31], has:[31]}
@@ -367,15 +368,16 @@ JS = r'''
       const back = [1,2,3].map(w => { const d = addD(dt, -7*w); return {w, d, v: first ? floorOn(s, d) : dayVal(s, d), nm: first || d.getDate() === 1, lm: d.getMonth() !== dt.getMonth()}; });
       const [cc, p] = pairOn(s, dt, back[0].d);
       rows.push({dt, first, c: dayVal(s, dt), cc, back, p}); }
+    const MIN_REV = 600;  // red minimum-revenue line in every store tile
     const mx0 = Math.max(1000, ...rows.flatMap(r => [r.c || 0, ...r.back.map(x => x.v || 0)])), mx = Math.ceil(mx0 * 1.08 / 500) * 500, P = v => Math.max(0, Math.min(100, v / mx * 100));
     const nt = v => v ? " (without memberships)" : "";
     const html = rows.map(r => { const ch = r.cc != null && r.p > 0 ? Math.round((r.cc / r.p - 1) * 100) : null;
       const bk = r.back.filter(x => x.v != null).map(x => x.lm
         ? `<b class="lm" style="width:${P(x.v)}%"><span>${MN[x.d.getMonth()]} ${x.d.getDate()}</span></b>`
         : `<b class="w${x.w}" style="width:${P(x.v)}%" title="${lab(x.d)}: ${fmt(x.v)}${nt(x.nm)}"></b>`).join("");
-      return `<div class="dl">${DNS[r.dt.getDay()]} <span class="md">${r.dt.getMonth()+1}/</span>${r.dt.getDate()}${r.first ? "*" : ""}</div><div class="bars"><u class="l" style="left:${P(500)}%"></u><u class="h" style="left:${P(1000)}%"></u><b class="c" style="width:${P(r.c || 0)}%" title="${lab(r.dt)}: ${fmt(r.c || 0)}${nt(r.first)}"></b>${bk}</div>
+      return `<div class="dl">${DNS[r.dt.getDay()]} <span class="md">${r.dt.getMonth()+1}/</span>${r.dt.getDate()}${r.first ? "*" : ""}</div><div class="bars"><u class="l" style="left:${P(MIN_REV)}%"></u><u class="h" style="left:${P(1000)}%"></u><b class="c" style="width:${P(r.c || 0)}%" title="${lab(r.dt)}: ${fmt(r.c || 0)}${nt(r.first)}"></b>${bk}</div>
         <div class="vv">${r.c == null ? "—" : fmt(r.c)}${ch == null ? "" : `<em class="${ch >= 0 ? "up" : "down"}">${ch > 0 ? "+" : ""}${ch}%</em>`}</div>`; }).join("");
-    const ax = [0, 500, 1000, mx].filter((v,i,a) => a.indexOf(v) === i).map(v => `<span class="${v === 500 ? "l" : v === 1000 ? "h" : ""}" style="left:${P(v)}%">${fmt(v)}</span>`).join("");
+    const ax = [0, MIN_REV, 1000, mx].filter((v,i,a) => a.indexOf(v) === i).map(v => `<span class="${v === MIN_REV ? "l" : v === 1000 ? "h" : ""}" style="left:${P(v)}%">${fmt(v)}</span>`).join("");
     const both = rows.filter(r => r.cc != null && r.p != null), sc = both.reduce((a,r) => a + r.cc, 0), sp = both.reduce((a,r) => a + r.p, 0);
     return {html, ax, sc, sp, first: rows.find(r => r.first)};
   }

@@ -154,7 +154,8 @@
             '2026-12-10': 96.00,
             '2026-12-11': 228.00,
             '2026-12-12': 505.23,
-            '2026-12-13': 348.75
+            '2026-12-13': 348.75,
+            '2026-12-15': 269.75
         };
 
         // Calculate MTD from daily data
@@ -163,7 +164,7 @@
         const daysCompleted = Math.max(...Object.keys(dailyRevenue).map(d => parseInt(d.split('-')[2])));
         const membership = dailyRevenue['2026-12-01'] || 0;
         const priorTotal = 2741;   // November final (MyTime)
-        const targetTotal = 3000;
+        const targetTotal = 10500;
         const daysInDecember = 31;
         const daysRemaining = daysInDecember - daysCompleted;
 
