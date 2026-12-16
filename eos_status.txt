@@ -1,3 +1,2 @@
 bot: revenue_bot (app user id U0B93Q4M27P) in workspace Scenthound SFL
 scopes: channels:history,users:read,groups:history,chat:write
-filled from manager reports: Plantation 2026-12-14 $538.25; Plantation 2026-12-15 $852.25; PBG East 2026-12-14 $1099.00; PBG Northlake 2026-12-14 $755.00
