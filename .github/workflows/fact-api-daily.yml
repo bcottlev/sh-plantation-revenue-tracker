@@ -20,6 +20,9 @@ jobs:
         run: pip install requests
       
       - name: Fetch FACT_API data
+        env:
+          FACT_API_USERNAME: ${{ secrets.FACT_API_USERNAME }}
+          FACT_API_PASSWORD: ${{ secrets.FACT_API_PASSWORD }}
         run: python fetch_fact_api.py
       
       - name: Commit and push
