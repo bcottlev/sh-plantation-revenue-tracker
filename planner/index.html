@@ -562,6 +562,7 @@ body.dark .mtd-t tr.grp td{border-top-color:#5A5955}body.dark .mtd-pre{backgroun
 
 
 
+
 <footer><p>Net revenue from MyTime exports. Memberships = membership charges less membership discounts; add-ons &amp; other = everything else. Boca Raton West is not in the exports.</p></footer>
 </div>
 <script>
@@ -605,6 +606,7 @@ const DATA_BY_LOC = {"Boca Raton":[["01-01",3,6396.5,-45.0,1],["01-02",4,264.0,1
   const DNS = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
   const HOLI = new Set(["01-01","11-26","12-25"]);           // closed at every scenter (2026)
   const CLOSED_DOW = {"PBG Northlake":[0]};                  // JS getDay(): 0 = Sunday
+  const RAMP = {"Cooper City": {"members": 400, "membersBy": "Jun 2027", "rev": 40000, "revBy": "Dec 2027", "now": 173, "thru": "12/16"}};                                     // corporate ramp goals for new stores
   const CHECKED = {"Wellington": {"2026-11-23": "open, slow day"}, "West Palm Beach": {"2026-11-27": "open, slow day"}, "Lake Worth": {"2026-11-27": "open, slow day"}, "PBG East": {"2026-11-28": "open, slow day"}, "Boynton Beach": {"2026-11-29": "open, slow day"}};                               // low days confirmed real (data/checked_days.json): no "check data" flag
   const DEF_T = {"Cooper City":10500};
   const GROUPS = [["Total system",STORES],["Broward (Plantation + Cooper City)",["Plantation","Cooper City"]],["PBG (East + Northlake)",["PBG East","PBG Northlake"]],["Palm Beach County",["Wellington","Lake Worth","West Palm Beach","Boynton Beach","Boca Raton"]]]
@@ -812,6 +814,7 @@ const DATA_BY_LOC = {"Boca Raton":[["01-01",3,6396.5,-45.0,1],["01-02",4,264.0,1
         <button type="button" class="th" aria-expanded="${!!OPEN[t.s]}"><span class="tn">${t.s}<i>▾</i></span><span class="ld">${DNS[t.ld.getDay()]} <b>${fmt(t.lv)}</b>${t.ld.getDate() === 1 ? " excl. memberships" : ""}${lc == null ? "" : ` ${pc(lc)} vs ${(addD(t.ld, -7).getMonth()+1) + "/" + addD(t.ld, -7).getDate()}`}${t.flags.length ? ` · <span class="flag">check data</span>` : ""}</span><span class="gap ${t.cls}">${kd(t.diff)} at pace</span></button>
         <div class="pb" title="Tick = where the store normally is by the ${ord(THRU)} (${Math.round(t.share*100)}% of target)"><span class="f ${t.cls}" style="width:${fill}%"></span><span class="k" style="left:${Math.min(100, t.share*100)}%"></span></div>
         <div class="ft"><span>${fmt(m.mtd)} of ${fmt(m.T.t)} (${Math.round(m.mtd / m.T.t * 100)}%) · <span title="Day ${THRU} of ${DIM(CUR)}">month ${Math.round(THRU / DIM(CUR) * 100)}% done</span>${t.fl && t.fl > 200 ? ` · <span class="fl" title="Average per traded day, leaving out the 1st's billing${t.fp ? `; ${MN[CUR-2]} was ${fmt(t.fp)}` : ""}">Floor <b>${fmt(t.fl)}/day</b>${t.fp ? ` ${pc(pct(t.fl, t.fp))}` : ""}</span>` : ""}</span><span>${t.cmp.join(" · ")}</span></div>
+        ${RAMP[t.s] ? `<div class="ramp" title="Members = paid membership charges in the 30 days through ${RAMP[t.s].thru}">Corp goal: <b>${RAMP[t.s].members} members</b> by ${RAMP[t.s].membersBy} (about ${RAMP[t.s].now} now) · <b>$${RAMP[t.s].rev/1000}k month</b> by ${RAMP[t.s].revBy}</div>` : ""}
         <div class="body">
           <div class="tw-leg"><span><i style="background:var(--skye)"></i>This week</span><span><i class="w1"></i>1 wk ago</span><span><i class="w2"></i>2 wks ago</span><span><i class="w3"></i>3 wks ago</span><span><i class="lm"></i>Last month</span></div>
           <div class="tw">${wk.html}<span></span><div class="tw-ax">${wk.ax}</div><span></span></div>

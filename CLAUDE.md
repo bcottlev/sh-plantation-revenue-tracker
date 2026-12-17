@@ -125,6 +125,10 @@ Bryan set every store to prior month +10% for December, so `DEF_T` (bonus-target
 - **Bryan's decision:** one source for the page, the Slack bot and the digest. A good next step is a `data/targets.json` read by all three.
 - **Still to confirm:** Bryan has not confirmed Palm Beach County targets; October +10% makes Wellington and West Palm Beach unreachable.
 
+## Corporate new-store goals
+
+Corporate (told to Bryan 12/16/2026): **400 members at 6 months** and a **$40k month at the 1-year mark**. For Cooper City (opened 12/2/2026) that is Jun 2027 and Dec 2027. These are corporate's ramp goals, separate from Bryan's monthly targets above. The Cooper City tile shows them (`RAMP_GOALS` in `tools/add_mtd_section.py`); its member count is an estimate: paid membership charges in the last 30 days.
+
 ## Netlify credits: deploy sparingly
 
 Netlify paused production deploys on 11/24/2026 after the account ran out of credits (billing cycle runs the 8th to the 7th). Every production deploy costs credits.

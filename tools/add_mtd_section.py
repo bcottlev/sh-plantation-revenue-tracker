@@ -94,6 +94,7 @@ body.dark .tile .gap.a{color:#E6B84A}
 .tile .pb .f.g{background:var(--great)}.tile .pb .f.a{background:#E0A82E}.tile .pb .f.r{background:var(--bad)}
 .tile .pb .k{position:absolute;top:-4px;width:2px;height:16px;background:var(--ink-70);margin-left:-1px;border-radius:1px}
 .tile .ft{display:flex;justify-content:space-between;gap:2px 10px;flex-wrap:wrap;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+.tile .ramp{font-size:13px;color:var(--mute);margin-top:2px}.tile .ramp b{color:var(--ink);font-weight:600}
 .tile .ft .fl{color:var(--ink-70)}.tile .ft .fl b{color:var(--ink);font-weight:600}.tile .ft .up{color:var(--great)}.tile .ft .down{color:var(--bad)}
 .tile .body{display:none;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}.tile.open .body{display:block}
 .tw-leg{font-size:12.5px;color:var(--ink-70);margin-bottom:6px}.tw-leg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin:0 5px -1px 0}.tw-leg>span{white-space:nowrap;margin-right:12px;display:inline-block}
@@ -196,6 +197,7 @@ JS = r'''
   const DNS = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
   const HOLI = new Set(["01-01","11-26","12-25"]);           // closed at every scenter (2026)
   const CLOSED_DOW = {"PBG Northlake":[0]};                  // JS getDay(): 0 = Sunday
+  const RAMP = __RAMP__;                                     // corporate ramp goals for new stores
   const CHECKED = __CHECKED__;                               // low days confirmed real (data/checked_days.json): no "check data" flag
   const DEF_T = {"Cooper City":10500};
   const GROUPS = [["Total system",STORES],["Broward (Plantation + Cooper City)",["Plantation","Cooper City"]],["PBG (East + Northlake)",["PBG East","PBG Northlake"]],["Palm Beach County",["Wellington","Lake Worth","West Palm Beach","Boynton Beach","Boca Raton"]]]
@@ -403,6 +405,7 @@ JS = r'''
         <button type="button" class="th" aria-expanded="${!!OPEN[t.s]}"><span class="tn">${t.s}<i>▾</i></span><span class="ld">${DNS[t.ld.getDay()]} <b>${fmt(t.lv)}</b>${t.ld.getDate() === 1 ? " excl. memberships" : ""}${lc == null ? "" : ` ${pc(lc)} vs ${(addD(t.ld, -7).getMonth()+1) + "/" + addD(t.ld, -7).getDate()}`}${t.flags.length ? ` · <span class="flag">check data</span>` : ""}</span><span class="gap ${t.cls}">${kd(t.diff)} at pace</span></button>
         <div class="pb" title="Tick = where the store normally is by the ${ord(THRU)} (${Math.round(t.share*100)}% of target)"><span class="f ${t.cls}" style="width:${fill}%"></span><span class="k" style="left:${Math.min(100, t.share*100)}%"></span></div>
         <div class="ft"><span>${fmt(m.mtd)} of ${fmt(m.T.t)} (${Math.round(m.mtd / m.T.t * 100)}%) · <span title="Day ${THRU} of ${DIM(CUR)}">month ${Math.round(THRU / DIM(CUR) * 100)}% done</span>${t.fl && t.fl > 200 ? ` · <span class="fl" title="Average per traded day, leaving out the 1st's billing${t.fp ? `; ${MN[CUR-2]} was ${fmt(t.fp)}` : ""}">Floor <b>${fmt(t.fl)}/day</b>${t.fp ? ` ${pc(pct(t.fl, t.fp))}` : ""}</span>` : ""}</span><span>${t.cmp.join(" · ")}</span></div>
+        ${RAMP[t.s] ? `<div class="ramp" title="Members = paid membership charges in the 30 days through ${RAMP[t.s].thru}">Corp goal: <b>${RAMP[t.s].members} members</b> by ${RAMP[t.s].membersBy} (about ${RAMP[t.s].now} now) · <b>$${RAMP[t.s].rev/1000}k month</b> by ${RAMP[t.s].revBy}</div>` : ""}
         <div class="body">
           <div class="tw-leg"><span><i style="background:var(--skye)"></i>This week</span><span><i class="w1"></i>1 wk ago</span><span><i class="w2"></i>2 wks ago</span><span><i class="w3"></i>3 wks ago</span><span><i class="lm"></i>Last month</span></div>
           <div class="tw">${wk.html}<span></span><div class="tw-ax">${wk.ax}</div><span></span></div>
@@ -455,6 +458,18 @@ import json as _json, os as _os
 _ck = _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), "data", "checked_days.json")
 _ckd = {k: v for k, v in _json.load(open(_ck)).items() if not k.startswith("_")} if _os.path.exists(_ck) else {}
 JS = JS.replace("__CHECKED__", _json.dumps(_ckd))
+
+# Corporate ramp goals for a new store (told to Bryan 12/16/2026): 400 members at 6 months, a $40k month at 1 year.
+import csv as _csv, datetime as _dt
+RAMP_GOALS = {"Cooper City": {"members": 400, "membersBy": "Jun 2027", "rev": 40000, "revBy": "Dec 2027"}}
+_rows = list(_csv.DictReader(open(_os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), "data", "mytime.csv"), encoding="utf-8-sig")))
+for _s, _g in RAMP_GOALS.items():
+    _m = [(_dt.datetime.strptime(r["Date"][:10], "%m/%d/%Y"), float(r["Memberships"] or 0) + float(r["Membership Discounts"] or 0))
+          for r in _rows if r["Location"].startswith(_s)]
+    _last = max(d for d, v in _m)
+    _g["now"] = sum(1 for d, v in _m if v > 0 and (_last - d).days < 30)   # comped charges net to 0 and are left out
+    _g["thru"] = f"{_last.month}/{_last.day}"
+JS = JS.replace("__RAMP__", _json.dumps(RAMP_GOALS))
 
 p = sys.argv[1]
 s = open(p).read()
