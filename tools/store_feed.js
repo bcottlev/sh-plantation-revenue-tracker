@@ -12,7 +12,7 @@ const code = [
   cut("  // day grid:", "  const MEAS ="),
   cut("  const fmt = n =>", "  const storesOf ="),
   cut("  // ---------- planner", "  let OPEN = {}"),
-  cut("  function weekRows(s, ld){", "  function tiles(){").replace("return {html, ax,", "return {rows, html, ax,"),
+  cut("  function weekRows(s, ld){", "  // ---------- overview table").replace("return {html, ax,", "return {rows, html, ax,"),
   `return {STORES, CUR, THRU, DIM, MN, DNS, CMPS, tileData, weekRows};`,
 ].join("\n");
 const P = new Function(code)();
@@ -28,7 +28,7 @@ for (const s of P.STORES) {
     floor: t.fl > 200 ? r(t.fl) : null, floorPct: t.fl > 200 && t.fp ? Math.round((t.fl / t.fp - 1) * 100) : null, cmp: t.cmp,
     week: w.rows.map(x => ({ l: day(x.dt), c: r(x.c), w: x.back[0].lm ? null : r(x.back[0].v), lm: r((x.back.find(b => b.lm) || {}).v), ch: x.cc != null && x.p > 0 ? Math.round((x.cc / x.p - 1) * 100) : null })),
     sc: r(w.sc), sp: r(w.sp), lift: m.gap <= 0 || !isFinite(m.lift) ? null : Math.round(m.lift * 100),
-    next: m.days.map(d => { if (d.k !== "closed") run += d.tgt; return { l: `${P.DNS[d.dt.getDay()]} ${d.dt.getMonth() + 1}/${d.d}`, closed: d.k === "closed", eve: d.k === "sat", tgt: r(d.tgt), avg: r(d.base), cum: r(run) }; }),
+    next: m.days.map(d => { if (d.k !== "closed") run += d.tgt; return { l: `${P.DNS[d.dt.getDay()]} ${d.dt.getMonth() + 1}/${d.d}`, closed: d.k === "closed", eve: d.k === "sat", tgt: r(d.tgt), avg: r(d.avg), cum: r(run) }; }),
   };
 }
 fs.writeFileSync(path.join(REPO, "data", "widget-stores.json"), JSON.stringify(out));

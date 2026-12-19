@@ -75,6 +75,20 @@ body.dark .mtd-copy{background:var(--daisy);border-color:var(--daisy);color:#1C2
 .mtd-copy:focus-visible{outline:2px solid var(--skye);outline-offset:2px}
 .mtd-pre{white-space:pre-wrap;background:var(--skye-8);border-radius:8px;padding:10px 12px;font-size:13px;color:var(--ink);margin-top:8px}
 
+.ov{margin:16px 0 22px}
+.ov-top{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin-bottom:8px;font-size:13px;color:var(--mute)}.ov-top .seg{margin:0}
+.ov table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.ov th,.ov td{padding:9px 10px;text-align:right;font-size:14.5px;font-weight:400;color:var(--ink);white-space:nowrap;border-bottom:1px solid var(--line)}
+.ov thead th{font-size:12.5px;font-weight:600;color:var(--mute);vertical-align:bottom}.ov thead button{all:unset;cursor:pointer;white-space:normal}.ov thead button:hover{color:var(--skye)}.ov thead button:focus-visible{outline:2px solid var(--skye);outline-offset:2px}
+.ov thead .on{color:var(--ink);text-decoration:underline;text-decoration-color:var(--skye);text-decoration-thickness:2px;text-underline-offset:4px}
+.ov thead .g th{font-size:13px;font-weight:700;color:var(--shadow);text-align:center;border-bottom:0;padding-bottom:2px}.ov thead .g td{border-bottom:0}body.dark .ov thead .g th{color:var(--ink)}
+.ov .dy{background:var(--skye-8)}.ov td.dy:nth-child(4),.ov thead tr:not(.g) th:nth-child(4),.ov .g .dy{border-left:1.5px solid var(--line)}
+.ov tr>:first-child{text-align:left;padding-left:0}.ov tbody th{font-weight:600;white-space:normal}
+.ov tr[data-s]{cursor:pointer}.ov tr[data-s]:hover>*{background:var(--skye-20)}.ov tr[data-s]:focus-visible{outline:2px solid var(--skye);outline-offset:-2px}
+.ov tr.grp>*{font-weight:700}.ov tr:not(.grp)+tr.grp>*{border-top:2px solid var(--ink-70)}
+.ov .need{font-weight:700}.ov .need.g{color:var(--great)}.ov .need.a{color:#8A5F00}.ov .need.r{color:var(--bad)}body.dark .ov .need.a{color:#E6B84A}.ov .nw{color:var(--mute);font-weight:400}
+@media (max-width:560px){.ov th,.ov td{padding:9px 4px;font-size:12.5px}.ov thead th{font-size:11px}.ov thead .g th{font-size:12px}.ov tr>:last-child{padding-right:6px}}
+
 .mtd-tiles{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin:16px 0 6px;align-items:start}
 .tile{background:var(--skye-8);border-radius:12px;padding:10px 14px 9px;border:1px solid transparent}
 .tile.open{border-color:var(--line)}
@@ -160,6 +174,7 @@ HTML = r'''<section class="mtd" id="mtd">
   <p class="eyebrow" id="mtd-eyebrow"></p>
   <h2 class="mtd-h" id="mtd-head"></h2>
   <p class="range" id="mtd-sub"></p>
+  <div class="ov" id="mtd-ov"></div>
   <div class="mtd-tiles" id="mtd-tiles"></div>
   <p class="eyebrow fold" role="button" tabindex="0" aria-controls="mtd-trends" aria-expanded="false" id="mtd-ft"></p>
   <div id="mtd-trends" class="fbody">
@@ -206,9 +221,9 @@ JS = r'''
   const G = {}; let lastM = 0, lastD = 0;
   STORES.forEach(s => { G[s] = {}; DATA_BY_LOC[s].forEach(r => {
     const m = +r[0].slice(0,2), d = +r[0].slice(3,5);
-    const g = G[s][m] || (G[s][m] = {net:Array(31).fill(0), mem:Array(31).fill(0), has:Array(31).fill(false)});
+    const g = G[s][m] || (G[s][m] = {net:Array(31).fill(0), mem:Array(31).fill(0), has:Array(31).fill(false), bat:Array(31).fill(false)});
     const net = +r[2] || 0, nm = r[3] == null ? net : +r[3];
-    g.net[d-1] += net; g.mem[d-1] += net - nm; g.has[d-1] = true;
+    g.net[d-1] += net; g.mem[d-1] += net - nm; g.has[d-1] = true; if (r[4] === 1 || d === 1) g.bat[d-1] = true;
     if (m > lastM || (m === lastM && d > lastD)) { lastM = m; lastD = d; }
   }); });
   const CUR = lastM, THRU = lastD, DIM = m => new Date(YEAR, m, 0).getDate();
@@ -319,10 +334,17 @@ JS = r'''
   }
   function target(s){ if (DEF_T[s]) return {t: DEF_T[s], src: "bonus target"};
     const g = G[s][CUR-1]; const prev = g ? g.net.reduce((a,b) => a+b, 0) : 0; return {t: Math.round(prev * 1.1 / 100) * 100, src: MN[(CUR+10)%12] + " +10%"}; }
+  // traded days this month, without membership billing days: the basis for every daily figure
+  const traded = (s, m, to) => { const g = G[s][m], o = []; if (g) for (let d = 1; d <= to; d++) if (g.has[d-1] && !g.bat[d-1] && g.net[d-1] > 0) o.push({w: wdIdx(new Date(YEAR, m-1, d)), v: g.net[d-1]}); return o; };
+  const PR = {};
+  function paceR(s){                                        // this month's days vs the 6-week average of the same weekdays; eases in over the first 7 traded days
+    if (PR[s]) return PR[s]; const W = wstats(s), t = traded(s, CUR, THRU), a = t.reduce((x,y) => x + y.v, 0), e = t.reduce((x,y) => x + W[y.w].m, 0);
+    return PR[s] = e > 0 ? 1 + (a / e - 1) * Math.min(1, t.length / 7) : 1;
+  }
   function model(s){
-    const W = wstats(s), dim = DIM(CUR), g = G[s][CUR]; let mtd = 0; if (g) for (let d = 0; d < THRU; d++) mtd += g.net[d];
-    const days = []; for (let d = THRU + 1; d <= dim; d++) { const dt = new Date(YEAR, CUR-1, d), k = kind(s, dt), w = k === "sat" ? 5 : wdIdx(dt);
-      days.push({d, dt, k, base: k === "closed" ? 0 : W[w].m, lo: k === "closed" ? 0 : W[w].lo, hi: k === "closed" ? 0 : W[w].hi}); }
+    const W = wstats(s), R = paceR(s), dim = DIM(CUR), g = G[s][CUR]; let mtd = 0; if (g) for (let d = 0; d < THRU; d++) mtd += g.net[d];
+    const days = []; for (let d = THRU + 1; d <= dim; d++) { const dt = new Date(YEAR, CUR-1, d), k = kind(s, dt), w = k === "sat" ? 5 : wdIdx(dt), on = k === "closed" ? 0 : 1;
+      days.push({d, dt, k, avg: on * W[w].m, base: on * W[w].m * R, lo: on * W[w].lo * R, hi: on * W[w].hi * R}); }   // avg = plain 6-week average; base = the same at this month's pace
     const T = target(s), sm = days.reduce((a,x) => a + x.base, 0), lo = mtd + days.reduce((a,x) => a + x.lo, 0), hi = mtd + days.reduce((a,x) => a + x.hi, 0), mid = mtd + sm;
     const gap = T.t - mtd, lift = sm ? gap / sm - 1 : (gap > 0 ? Infinity : -1), k = gap > 0 && sm ? gap / sm : 1;
     days.forEach(x => x.tgt = x.k === "closed" ? 0 : Math.round(x.base * Math.max(k, 1) / 10) * 10);
@@ -383,23 +405,59 @@ JS = r'''
     const both = rows.filter(r => r.cc != null && r.p != null), sc = both.reduce((a,r) => a + r.cc, 0), sp = both.reduce((a,r) => a + r.p, 0);
     return {html, ax, sc, sp, first: rows.find(r => r.first)};
   }
+  // ---------- overview table: month to date | daily ----------
+  const OPENED = {"Cooper City": 12};                        // month a new store opened: months before it are shown as "new"
+  const OVG = [["Broward+", ["Plantation","Cooper City","PBG East","PBG Northlake"]], ["Palm Beach County", ["Wellington","Lake Worth","West Palm Beach","Boynton Beach","Boca Raton"]], ["Total system", STORES]]
+    .map(([n,l]) => [n, l.filter(s => STORES.includes(s))]).filter(g => g[1].length > 1);
+  const ov = {c: CMPS[0], k: "inc", d: -1, usd: false};
+  const sgn = v => Math.round(v) === 0 ? "$0" : (v > 0 ? "+" : "−") + fmt(Math.abs(v));
+  function ovRow(s, c){
+    const m = model(s), t = traded(s, CUR, THRU), act = t.reduce((a,x) => a + x.v, 0), isNew = OPENED[s] > c || !has(s, c);
+    const by = Array.from({length:7}, () => []); if (!isNew) traded(s, c, DIM(c)).forEach(x => by[x.w].push(x.v));
+    const mean = w => by[w].reduce((a,b) => a + b, 0) / by[w].length, like = t.filter(x => by[x.w].length);
+    const net = (mm) => G[s][mm] ? G[s][mm].net.slice(0, Math.min(THRU, DIM(mm))).reduce((a,b) => a + b, 0) : 0;
+    const short = m.T.t - m.mid;
+    return {s, mtd: m.mtd, prev: net(c), isNew, pace: t.length ? act / t.length : 0, dv: isNew || !like.length ? null : like.reduce((a,x) => a + x.v - mean(x.w), 0) / like.length,
+      short, open: m.open, inc: m.open ? short / m.open : short, cls: short <= 0 ? "g" : short <= .05 * m.T.t ? "a" : "r", T: m.T.t};
+  }
+  function overview(){
+    const c = ov.c, R = STORES.map(s => ovRow(s, c)), val = {s: r => r.s, mtd: r => r.mtd, vs: r => r.isNew ? -Infinity : r.mtd / r.prev, pace: r => r.pace, dv: r => r.dv == null ? -Infinity : r.dv, inc: r => r.inc}[ov.k];
+    R.sort((a,b) => { const x = val(a), y = val(b); return (x < y ? -1 : x > y ? 1 : 0) * ov.d; });
+    const grp = OVG.map(([n,l]) => { const g = R.filter(r => l.includes(r.s)), S = f => g.reduce((a,r) => a + (f(r) || 0), 0), short = S(r => r.short), open = Math.max(...g.map(r => r.open)), T = S(r => r.T);
+      return {s: n, grp: true, mtd: S(r => r.mtd), prev: S(r => r.prev), pace: S(r => r.pace), dv: g.some(r => r.dv != null) ? S(r => r.dv) : null, short, inc: open ? short / open : short, open, cls: short <= 0 ? "g" : short <= .05 * T ? "a" : "r"}; });
+    const cm = MN[c-1], mo = MN[CUR-1];
+    const need = r => !r.open ? (r.short > 0 ? "missed by " + fmt(r.short) : "target hit") : r.inc < 1 ? "on pace" : "+" + fmt(r.inc);
+    const row = r => `<tr${r.grp ? ' class="grp"' : ` data-s="${r.s}" tabindex="0"`}><th scope="row">${r.s}</th><td>${fmt(r.mtd)}</td>
+      <td class="vs" title="${r.isNew ? "Opened in " + MN[OPENED[r.s]-1] : `${cm} 1–${Math.min(THRU, DIM(c))}: ${fmt(r.prev)}`}">${r.isNew || !r.prev ? '<span class="nw">new</span>' : ov.usd ? sgn(r.mtd - r.prev) : (p => (p > 0 ? "+" : p < 0 ? "−" : "") + Math.abs(p) + "%")(pct(r.mtd, r.prev))}</td>
+      <td class="dy">${fmt(r.pace)}</td><td class="dy">${r.dv == null ? '<span class="nw">new</span>' : sgn(r.dv)}</td><td class="dy need ${r.cls}">${need(r)}</td></tr>`;
+    const H = (k, l, t, x) => `<th scope="col" class="${x || ""}${ov.k === k ? " on" : ""}"${ov.k === k ? ` aria-sort="${ov.d < 0 ? "descending" : "ascending"}"` : ""}><button type="button" data-k="${k}" title="${t}">${l}</button></th>`;
+    document.getElementById("mtd-ov").innerHTML = `<div class="ov-top"><span>Compare with</span><div class="seg" role="group" aria-label="Month to compare with">${CMPS.map(m => `<button type="button" data-c="${m}"${m === c ? ' aria-pressed="true"' : ""}>${MN[m-1]}</button>`).join("")}</div></div>
+      <table><thead><tr class="g"><td></td><th colspan="2" scope="colgroup">Month to date</th><th colspan="3" scope="colgroup" class="dy">Daily</th></tr>
+      <tr>${H("s", "Store", "Sort by name")}${H("mtd", `${mo} 1–${THRU}`, "Net revenue so far")}${H("vs", "vs " + cm, `Same dates in ${cm}. Tap a figure to switch between % and dollars.`)}${H("pace", "MTD pace", "Average per open day this month, without membership billing days", "dy")}${H("dv", "vs " + cm, `This month's days against the average of the same weekdays in ${cm}, without membership billing days`, "dy")}${H("inc", "Increase needed", `Extra per open day, on top of ${mo}'s pace on the same weekdays, to reach the target`, "dy")}</tr></thead>
+      <tbody>${R.map(row).join("")}${grp.map(row).join("")}</tbody></table>`;
+  }
+  (function(){ const el = document.getElementById("mtd-ov");
+    const go = s => { const t = document.querySelector(`#mtd-tiles .tile[data-s="${s}"]`); if (!t) return; if (!t.classList.contains("open")) t.querySelector(".th").click(); t.scrollIntoView({behavior: "smooth", block: "start"}); };
+    el.addEventListener("click", e => { const c = e.target.closest("[data-c]"), k = e.target.closest("[data-k]"), v = e.target.closest("td.vs"), r = e.target.closest("tr[data-s]");
+      if (c) { ov.c = +c.dataset.c; overview(); el.querySelector(`[data-c="${ov.c}"]`).focus(); }
+      else if (k) { const n = k.dataset.k; ov.d = ov.k === n ? -ov.d : n === "s" ? 1 : -1; ov.k = n; overview(); el.querySelector(`[data-k="${n}"]`).focus(); }
+      else if (v) { ov.usd = !ov.usd; overview(); } else if (r) go(r.dataset.s); });
+    el.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.matches("tr[data-s]")) go(e.target.dataset.s); });
+  })();
   function tiles(){
+    overview();
     const T = STORES.map(s => ({s, ...tileData(s)})).sort((a,b) => a.diff - b.diff);
     const on = T.filter(t => t.cls === "g").length, sysProj = T.reduce((a,t) => a + t.proj, 0), sysT = T.reduce((a,t) => a + t.m.T.t, 0);
     document.getElementById("mtd-head").textContent = `${on} of ${T.length} stores on pace to hit target`;
-    const n = sum(STORES, CUR, THRU), c = sum(STORES, CMPS[0], THRU);
-    // weekday-matched: last month's average for each weekday, times this month's count of that weekday (the 1st compared to the 1st)
-    const wm = (() => { const pm = CMPS[0]; let e = 0; STORES.forEach(s => { const g = G[s][pm]; if (!g) return; const by = Array.from({length:7}, () => []);
-      for (let d = 2; d <= DIM(pm); d++) if (g.has[d-1]) by[wdIdx(new Date(YEAR, pm-1, d))].push(g.net[d-1]);
-      e += g.net[0]; for (let d = 2; d <= THRU; d++) { const l = by[wdIdx(new Date(YEAR, CUR-1, d))]; if (l.length) e += l.reduce((a,b) => a+b, 0) / l.length; } }); return e; })();
-    document.getElementById("mtd-sub").innerHTML = `System ${fmt(n)} month to date · projected <b>${fmt(sysProj)}</b> vs ${fmt(sysT)} target · vs ${MN[CMPS[0]-1]} ${pc(pct(n, c))} (same dates) / ${pc(pct(n, wm))} weekday-matched${STALE.length ? ` · not included until its ${MN[newestM-1]} data is in: ${STALE.map(x => { const d = lastDate(x); return x + " (data stops " + (d.getMonth()+1) + "/" + d.getDate() + ")"; }).join(", ")}` : ""}`;
+    const n = STORES.reduce((x,s) => x + G[s][CUR].net.slice(0, THRU).reduce((y,z) => y + z, 0), 0);
+    document.getElementById("mtd-sub").innerHTML = `System ${fmt(n)} month to date · projected <b>${fmt(sysProj)}</b> vs ${fmt(sysT)} target${STALE.length ? ` · not included until its ${MN[newestM-1]} data is in: ${STALE.map(x => { const d = lastDate(x); return x + " (data stops " + (d.getMonth()+1) + "/" + d.getDate() + ")"; }).join(", ")}` : ""}`;
     document.getElementById("mtd-tiles").innerHTML = T.map((t, i) => {
       const m = t.m, wk = weekRows(t.s, t.ld), fill = Math.min(100, m.mtd / m.T.t * 100), lc = t.pv > 0 && t.lc0 != null ? Math.round((t.lc0 / t.pv - 1) * 100) : null;
       const S = d => lab(d.dt);
       const big = Math.max(...m.days.map(x => x.tgt), 0);
       let run = m.mtd; m.days.forEach(x => { if (x.k !== "closed") run += x.tgt; x.cum = run; });
       const days = m.days.map(x => x.k === "closed" ? `<div class="mtd-day closed"><div class="w">${S(x)}</div><div class="v">closed</div><div class="x">${x.d === thanks(CUR) && CUR === 11 ? "Thanksgiving" : ""}</div></div>`
-        : `<div class="mtd-day${x.tgt === big ? " big" : ""}"><div class="w">${S(x)}${x.k === "sat" ? " ★" : ""}</div><div class="v">${fmt(x.tgt)}</div><div class="x">${x.k === "sat" ? "holiday eve" : "6-wk avg " + fmt(x.base)}</div><div class="cu">→ ${"$" + (x.cum / 1000).toFixed(1)}k total</div></div>`).join("");
+        : `<div class="mtd-day${x.tgt === big ? " big" : ""}"><div class="w">${S(x)}${x.k === "sat" ? " ★" : ""}</div><div class="v">${fmt(x.tgt)}</div><div class="x">${x.k === "sat" ? "holiday eve" : "6-wk avg " + fmt(x.avg)}</div><div class="cu">→ ${"$" + (x.cum / 1000).toFixed(1)}k total</div></div>`).join("");
       TXT[t.s] = `*${t.s} · ${MN[CUR-1]} targets*\nSo far: ${fmt(m.mtd)} · Target: ${fmt(m.T.t)}${m.gap > 0 ? ` · ${fmt(m.gap)} to go` : " ✅"}\n` + m.days.filter(x => x.k !== "closed").map(x => `${S(x)}: ${fmt(x.tgt)}${x.k === "sat" ? " (holiday eve)" : ""} → ${fmt(x.cum)} total`).join("\n");
       return `<div class="tile${OPEN[t.s] ? " open" : ""}" data-s="${t.s}">
         <button type="button" class="th" aria-expanded="${!!OPEN[t.s]}"><span class="tn">${t.s}<i>▾</i></span><span class="ld">${DNS[t.ld.getDay()]} <b>${fmt(t.lv)}</b>${t.ld.getDate() === 1 ? " excl. memberships" : ""}${lc == null ? "" : ` ${pc(lc)} vs ${(addD(t.ld, -7).getMonth()+1) + "/" + addD(t.ld, -7).getDate()}`}${t.flags.length ? ` · <span class="flag">check data</span>` : ""}</span><span class="gap ${t.cls}">${kd(t.diff)} at pace</span></button>
@@ -418,7 +476,7 @@ JS = r'''
           <pre class="mtd-pre" data-pre="${t.s}" hidden></pre>
         </div></div>`; }).join("");
   }
-  function liftTxt(m){ return m.gap <= 0 ? "target already reached" : m.lift <= 0 ? `a normal week clears it by ${fmt(-m.lift * (m.mid - m.mtd))}` : `needs <b>${Math.round(m.lift*100)}% above</b> a normal week`; }
+  function liftTxt(m){ if (m.gap <= 0) return "target already reached"; const d = m.T.t - m.mid; return d <= 0 || !m.open ? `on pace to clear it by ${fmt(-d)}` : `needs <b>+${fmt(d / m.open)}/day</b> over ${MN[CUR-1]}'s pace`; }
   document.getElementById("mtd-tiles").addEventListener("click", async e => {
     const th = e.target.closest(".th"); if (th) { const t = th.closest(".tile"), s = t.dataset.s; OPEN[s] = !OPEN[s]; t.classList.toggle("open", OPEN[s]); th.setAttribute("aria-expanded", OPEN[s]); try { localStorage.setItem("dow.tiles", JSON.stringify(OPEN)); } catch (er) {} return; }
     const cp = e.target.closest("[data-copy]"); if (cp) { const s = cp.dataset.copy, out = document.querySelector(`[data-out="${s}"]`), pre = document.querySelector(`[data-pre="${s}"]`);

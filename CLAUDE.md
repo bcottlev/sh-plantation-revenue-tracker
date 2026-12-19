@@ -77,6 +77,9 @@ Keep it short. Cover:
 
 The month-to-date section (CSS, HTML and JS) lives entirely in **`tools/add_mtd_section.py`**. Edit it there and re-run `python3 tools/add_mtd_section.py day-of-week/index.html`; it is idempotent. Then run `tools/build_planner.py`. Never edit the section directly in the HTML, because the next refresh overwrites it.
 
+- **Overview table** (first thing in the section, `overview()`; Bryan designed it 12/19): Month to date (net, vs the chosen month) | Daily (MTD pace, vs the chosen month, increase needed). Biggest increase first, then Broward+, Palm Beach County and Total system last. Keep his column names; avoid the word "normal".
+  - Daily figures leave out membership billing days. "vs Nov" compares with the same weekdays in all of November. Increase needed = projected shortfall / open days left.
+  - `OPENED` shows "new" for months before a store opened. Click a header to sort, a "vs" figure for dollars, a store to open its tile.
 - **Store tiles:** sorted by gap at pace, worst first.
   - Collapsed tile:
     - "±$X.Xk at pace": projected month end minus target. Green if it clears the target, amber if within 5% short, red otherwise.
@@ -90,6 +93,7 @@ The month-to-date section (CSS, HTML and JS) lives entirely in **`tools/add_mtd_
     - "Weekday analysis ↓", which switches the lower view to that store.
 - **Model** (`wstats`, `model`):
   - Each store's last 42 days give per-weekday mean, p25 and p75. Billing days and the 1st are excluded.
+  - Projections run at **this month's pace** (since 12/19): the 6-week weekday averages times `paceR` (this month's days vs those averages, eased in over the first 7 traded days). Day cards still show the plain 6-wk avg.
   - Closed days: Thanksgiving, 12/25 and 1/1. The day before Thanksgiving, 12/24 and 12/31 are planned like a Saturday.
   - `CLOSED_DOW` lists stores closed on a weekday; PBG Northlake is closed Sundays.
   - Daily target = round(normal × max(lift, 1)).
