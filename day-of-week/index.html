@@ -404,7 +404,7 @@ body.dark .mtd-copy{background:var(--daisy);border-color:var(--daisy);color:#1C2
 .mtd-copy:focus-visible{outline:2px solid var(--skye);outline-offset:2px}
 .mtd-pre{white-space:pre-wrap;background:var(--skye-8);border-radius:8px;padding:10px 12px;font-size:13px;color:var(--ink);margin-top:8px}
 
-.ov{margin:16px 0 22px}
+.ov{margin:8px 0 0}
 .ov-top{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin-bottom:8px;font-size:13px;color:var(--mute)}.ov-top .seg{margin:0}
 .ov table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
 .ov th,.ov td{padding:9px 10px;text-align:right;font-size:14.5px;font-weight:400;color:var(--ink);white-space:nowrap;border-bottom:1px solid var(--line)}
@@ -578,7 +578,8 @@ body .mtd-kpi em{font-size:12px;margin-left:6px}
   <p class="eyebrow" id="mtd-eyebrow"></p>
   <h2 class="mtd-h" id="mtd-head"></h2>
   <p class="range" id="mtd-sub"></p>
-  <div class="ov" id="mtd-ov"></div>
+  <p class="eyebrow fold" role="button" tabindex="0" aria-controls="mtd-ovb" aria-expanded="true" data-open="1" id="mtd-ovt">MTD by store</p>
+  <div id="mtd-ovb" class="fbody"><div class="ov" id="mtd-ov"></div></div>
   <div class="mtd-tiles" id="mtd-tiles"></div>
   <p class="eyebrow fold" role="button" tabindex="0" aria-controls="mtd-trends" aria-expanded="false" id="mtd-ft"></p>
   <div id="mtd-trends" class="fbody">

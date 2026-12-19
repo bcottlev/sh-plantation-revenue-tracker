@@ -77,7 +77,7 @@ Keep it short. Cover:
 
 The month-to-date section (CSS, HTML and JS) lives entirely in **`tools/add_mtd_section.py`**. Edit it there and re-run `python3 tools/add_mtd_section.py day-of-week/index.html`; it is idempotent. Then run `tools/build_planner.py`. Never edit the section directly in the HTML, because the next refresh overwrites it.
 
-- **Overview table** (first thing in the section, `overview()`; Bryan designed it 12/19): Month to date (net, vs the chosen month) | Daily (MTD pace, vs the chosen month, increase needed). Biggest increase first, then Broward+, Palm Beach County and Total system last. Keep his column names; avoid the word "normal".
+- **Overview table** ("MTD by store" fold, open by default, first thing in the section, `overview()`; Bryan designed it 12/19): Month to date (net, vs the chosen month) | Daily (MTD pace, vs the chosen month, increase needed). Biggest increase first, then Broward+, Palm Beach County and Total system last. Keep his column names; avoid the word "normal".
   - Daily figures leave out membership billing days. "vs Nov" compares with the same weekdays in all of November. Increase needed = projected shortfall / open days left.
   - `OPENED` shows "new" for months before a store opened. Click a header to sort, a "vs" figure for dollars, a store to open its tile.
 - **Store tiles:** sorted by gap at pace, worst first.
