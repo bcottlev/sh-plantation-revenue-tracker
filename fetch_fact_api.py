@@ -4,6 +4,7 @@ FACT_API integration: Fetch daily revenue from Scenthound
 Properly authenticated with JWT token flow
 """
 
+import os
 import requests
 import json
 import re
@@ -11,8 +12,9 @@ from datetime import datetime, timedelta
 
 # FACT_API credentials
 API_ENDPOINT = "https://nhq7rwg1r6.execute-api.us-east-1.amazonaws.com/prod/"
-USERNAME = "Vendor:bcottle@scenthound.com"
-PASSWORD = "Password01!!!!"
+# Set as GitHub Actions secrets (or env vars when run locally). Never commit them.
+USERNAME = os.environ.get("FACT_API_USERNAME", "")
+PASSWORD = os.environ.get("FACT_API_PASSWORD", "")
 PLANTATION_LOCATION_ID = "154863"  # Plantation 8126 W Broward Blvd
 
 def get_fact_api_token():
@@ -140,6 +142,10 @@ def main():
     end_date = today.strftime("%Y-%m-%d")
     days_completed = today.day
     
+    if not USERNAME or not PASSWORD:
+        print("❌ FACT_API_USERNAME / FACT_API_PASSWORD are not set")
+        return False
+
     # Authenticate
     token = get_fact_api_token()
     if not token:
