@@ -410,7 +410,7 @@ JS = r'''
   const OPENED = {"Cooper City": 12};                        // month a new store opened: months before it are shown as "new"
   const OVG = [["Broward+", ["Plantation","Cooper City","PBG East","PBG Northlake"]], ["Palm Beach County", ["Wellington","Lake Worth","West Palm Beach","Boynton Beach","Boca Raton"]], ["Total system", STORES]]
     .map(([n,l]) => [n, l.filter(s => STORES.includes(s))]).filter(g => g[1].length > 1);
-  const ov = {c: CMPS[0], k: "inc", d: -1, usd: false};
+  const ov = {c: CMPS[0], k: "mtd", d: -1, usd: false};
   const sgn = v => Math.round(v) === 0 ? "$0" : (v > 0 ? "+" : "−") + fmt(Math.abs(v));
   function ovRow(s, c){
     const m = model(s), t = traded(s, CUR, THRU), act = t.reduce((a,x) => a + x.v, 0), isNew = OPENED[s] > c || !has(s, c);
