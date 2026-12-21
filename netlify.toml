@@ -1,6 +1,18 @@
 [build]
-  publish = "."
-  command = ""
+  # Publish a filtered copy of the repo, not the repo itself. Everything is copied except the
+  # code, docs, logs and raw data below, so new month folders go live without a config change.
+  # data/widget*.json stay: the iPhone widget reads them from the live site.
+  publish = "public"
+  command = """
+    rm -rf public && mkdir -p public/data \
+    && tar cf - \
+      --exclude=./public --exclude=./.git --exclude=./.github --exclude=./.claude \
+      --exclude=./data --exclude=./tools --exclude=./ringcentral \
+      --exclude='*.py' --exclude='*.md' --exclude='*.txt' --exclude='*.gs' --exclude='*.yml' \
+      --exclude=./netlify.toml --exclude=./.gitignore --exclude='*/month_totals.json' --exclude=./month_totals.json \
+      . | tar xf - -C public \
+    && cp data/widget.json data/widget-stores.json public/data/
+  """
   # Skip the deploy (exit 0) when a push changes nothing the site serves:
   # data files, scripts, status logs, docs. Each production deploy costs credits.
   ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- . ':(exclude)data' ':(exclude)tools' ':(exclude)ringcentral' ':(exclude)*.py' ':(exclude)*.txt' ':(exclude)*.md' ':(exclude).claude' ':(exclude).github' ':(exclude)month_totals.json'"
