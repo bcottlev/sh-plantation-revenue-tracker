@@ -82,12 +82,12 @@ body.dark .mtd-copy{background:var(--daisy);border-color:var(--daisy);color:#1C2
 .ov thead th{font-size:12.5px;font-weight:600;color:var(--mute);vertical-align:bottom}.ov thead button{all:unset;cursor:pointer;white-space:normal}.ov thead button:hover{color:var(--skye)}.ov thead button:focus-visible{outline:2px solid var(--skye);outline-offset:2px}
 .ov thead .on{color:var(--ink);text-decoration:underline;text-decoration-color:var(--skye);text-decoration-thickness:2px;text-underline-offset:4px}
 .ov thead .g th{font-size:13px;font-weight:700;color:var(--shadow);text-align:center;border-bottom:0;padding-bottom:2px}.ov thead .g td{border-bottom:0}body.dark .ov thead .g th{color:var(--ink)}
-.ov .dy{background:var(--skye-8)}.ov td.dy:nth-child(4),.ov thead tr:not(.g) th:nth-child(4),.ov .g .dy{border-left:1.5px solid var(--line)}
+.ov .dy{background:var(--skye-8)}.ov td.dy:nth-child(6),.ov thead tr:not(.g) th:nth-child(6),.ov .g .dy{border-left:1.5px solid var(--line)}
 .ov tr>:first-child{text-align:left;padding-left:0}.ov tbody th{font-weight:600;white-space:normal}
 .ov tr[data-s]{cursor:pointer}.ov tr[data-s]:hover>*{background:var(--skye-20)}.ov tr[data-s]:focus-visible{outline:2px solid var(--skye);outline-offset:-2px}
 .ov tr.grp>*{font-weight:700}.ov tr:not(.grp)+tr.grp>*{border-top:2px solid var(--ink-70)}
-.ov .need{font-weight:700}.ov .need.g{color:var(--great)}.ov .need.a{color:#8A5F00}.ov .need.r{color:var(--bad)}body.dark .ov .need.a{color:#E6B84A}.ov .nw{color:var(--mute);font-weight:400}
-@media (max-width:560px){.ov th,.ov td{padding:9px 4px;font-size:12.5px}.ov thead th{font-size:11px}.ov thead .g th{font-size:12px}.ov tr>:last-child{padding-right:6px}}
+.ov .need{font-weight:700}.ov .need.g{color:var(--great)}.ov .need.a{color:#8A5F00}.ov .need.r{color:var(--bad)}body.dark .ov .need.a{color:#E6B84A}.ov .nw{color:var(--mute);font-weight:400}.ov .usd{color:var(--mute)}
+@media (max-width:560px){.ov th,.ov td{padding:9px 4px;font-size:12.5px}.ov .usd{display:block;font-size:11px}.ov thead th{font-size:11px}.ov thead .g th{font-size:12px}.ov tr>:last-child{padding-right:6px}}
 
 .mtd-tiles{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin:16px 0 6px;align-items:start}
 .tile{background:var(--skye-8);border-radius:12px;padding:10px 14px 9px;border:1px solid transparent}
@@ -410,7 +410,7 @@ JS = r'''
   const OPENED = {"Cooper City": 12};                        // month a new store opened: months before it are shown as "new"
   const OVG = [["Broward+", ["Plantation","Cooper City","PBG East","PBG Northlake"]], ["Palm Beach County", ["Wellington","Lake Worth","West Palm Beach","Boynton Beach","Boca Raton"]], ["Total system", STORES]]
     .map(([n,l]) => [n, l.filter(s => STORES.includes(s))]).filter(g => g[1].length > 1);
-  const ov = {c: CMPS[0], k: "mtd", d: -1, usd: false};
+  const ov = {c: CMPS[0], k: "mtd", d: -1};
   const sgn = v => Math.round(v) === 0 ? "$0" : (v > 0 ? "+" : "−") + fmt(Math.abs(v));
   function ovRow(s, c){
     const m = model(s), t = traded(s, CUR, THRU), act = t.reduce((a,x) => a + x.v, 0), isNew = OPENED[s] > c || !has(s, c);
@@ -418,31 +418,32 @@ JS = r'''
     const mean = w => by[w].reduce((a,b) => a + b, 0) / by[w].length, like = t.filter(x => by[x.w].length);
     const net = (mm) => G[s][mm] ? G[s][mm].net.slice(0, Math.min(THRU, DIM(mm))).reduce((a,b) => a + b, 0) : 0;
     const short = m.T.t - m.mid;
-    return {s, mtd: m.mtd, prev: net(c), isNew, pace: t.length ? act / t.length : 0, dv: isNew || !like.length ? null : like.reduce((a,x) => a + x.v - mean(x.w), 0) / like.length,
+    const pv = {}, nw = {}; CMPS.forEach(mm => { pv[mm] = net(mm); nw[mm] = OPENED[s] > mm || !has(s, mm); });
+    return {s, mtd: m.mtd, prev: net(c), pv, nw, isNew, pace: t.length ? act / t.length : 0, dv: isNew || !like.length ? null : like.reduce((a,x) => a + x.v - mean(x.w), 0) / like.length,
       short, open: m.open, inc: m.open ? short / m.open : short, cls: short <= 0 ? "g" : short <= .05 * m.T.t ? "a" : "r", T: m.T.t};
   }
   function overview(){
-    const c = ov.c, R = STORES.map(s => ovRow(s, c)), val = {s: r => r.s, mtd: r => r.mtd, vs: r => r.isNew ? -Infinity : r.mtd / r.prev, pace: r => r.pace, dv: r => r.dv == null ? -Infinity : r.dv, inc: r => r.inc}[ov.k];
+    const c = ov.c, R = STORES.map(s => ovRow(s, c)), val = (k => ({s: r => r.s, mtd: r => r.mtd, pace: r => r.pace, dv: r => r.dv == null ? -Infinity : r.dv, inc: r => r.inc}[k] || (r => { const mm = +k.slice(2); return r.nw[mm] || !r.pv[mm] ? -Infinity : r.mtd / r.pv[mm]; })))(ov.k);
     R.sort((a,b) => { const x = val(a), y = val(b); return (x < y ? -1 : x > y ? 1 : 0) * ov.d; });
     const grp = OVG.map(([n,l]) => { const g = R.filter(r => l.includes(r.s)), S = f => g.reduce((a,r) => a + (f(r) || 0), 0), short = S(r => r.short), open = Math.max(...g.map(r => r.open)), T = S(r => r.T);
-      return {s: n, grp: true, mtd: S(r => r.mtd), prev: S(r => r.prev), pace: S(r => r.pace), dv: g.some(r => r.dv != null) ? S(r => r.dv) : null, short, inc: open ? short / open : short, open, cls: short <= 0 ? "g" : short <= .05 * T ? "a" : "r"}; });
+      const pv = {}, nw = {}; CMPS.forEach(mm => { pv[mm] = S(r => r.pv[mm]); nw[mm] = g.every(r => r.nw[mm]); });
+      return {s: n, grp: true, mtd: S(r => r.mtd), prev: S(r => r.prev), pv, nw, pace: S(r => r.pace), dv: g.some(r => r.dv != null) ? S(r => r.dv) : null, short, inc: open ? short / open : short, open, cls: short <= 0 ? "g" : short <= .05 * T ? "a" : "r"}; });
     const cm = MN[c-1], mo = MN[CUR-1];
     const need = r => !r.open ? (r.short > 0 ? "missed by " + fmt(r.short) : "target hit") : r.inc < 1 ? "on pace" : "+" + fmt(r.inc);
     const row = r => `<tr${r.grp ? ' class="grp"' : ` data-s="${r.s}" tabindex="0"`}><th scope="row">${r.s}</th><td>${fmt(r.mtd)}</td>
-      <td class="vs" title="${r.isNew ? "Opened in " + MN[OPENED[r.s]-1] : `${cm} 1–${Math.min(THRU, DIM(c))}: ${fmt(r.prev)}`}">${r.isNew || !r.prev ? '<span class="nw">new</span>' : ov.usd ? sgn(r.mtd - r.prev) : (p => (p > 0 ? "+" : p < 0 ? "−" : "") + Math.abs(p) + "%")(pct(r.mtd, r.prev))}</td>
+      ${CMPS.map(mm => `<td class="vs" title="${r.nw[mm] ? (OPENED[r.s] ? "Opened in " + MN[OPENED[r.s]-1] : "No data") : `${MN[mm-1]} 1–${Math.min(THRU, DIM(mm))}: ${fmt(r.pv[mm])}`}">${r.nw[mm] || !r.pv[mm] ? '<span class="nw">new</span>' : (p => (p > 0 ? "+" : p < 0 ? "−" : "") + Math.abs(p) + "%")(pct(r.mtd, r.pv[mm])) + ` <span class="usd">(${fmt(Math.abs(r.mtd - r.pv[mm]))})</span>`}</td>`).join("")}
       <td class="dy">${fmt(r.pace)}</td><td class="dy">${r.dv == null ? '<span class="nw">new</span>' : sgn(r.dv)}</td><td class="dy need ${r.cls}">${need(r)}</td></tr>`;
     const H = (k, l, t, x) => `<th scope="col" class="${x || ""}${ov.k === k ? " on" : ""}"${ov.k === k ? ` aria-sort="${ov.d < 0 ? "descending" : "ascending"}"` : ""}><button type="button" data-k="${k}" title="${t}">${l}</button></th>`;
-    document.getElementById("mtd-ov").innerHTML = `<div class="ov-top"><span>Compare with</span><div class="seg" role="group" aria-label="Month to compare with">${CMPS.map(m => `<button type="button" data-c="${m}"${m === c ? ' aria-pressed="true"' : ""}>${MN[m-1]}</button>`).join("")}</div></div>
-      <table><thead><tr class="g"><td></td><th colspan="2" scope="colgroup">Month to date</th><th colspan="3" scope="colgroup" class="dy">Daily</th></tr>
-      <tr>${H("s", "Store", "Sort by name")}${H("mtd", `${mo} 1–${THRU}`, "Net revenue so far")}${H("vs", "vs " + cm, `Same dates in ${cm}. Tap a figure to switch between % and dollars.`)}${H("pace", "MTD pace", "Average per open day this month, without membership billing days", "dy")}${H("dv", "vs " + cm, `This month's days against the average of the same weekdays in ${cm}, without membership billing days`, "dy")}${H("inc", "Increase needed", `Extra per open day, on top of ${mo}'s pace on the same weekdays, to reach the target`, "dy")}</tr></thead>
+    document.getElementById("mtd-ov").innerHTML = `
+      <table><thead><tr class="g"><td></td><th colspan="${1 + CMPS.length}" scope="colgroup">Month to date</th><th colspan="3" scope="colgroup" class="dy">Daily</th></tr>
+      <tr>${H("s", "Store", "Sort by name")}${H("mtd", `${mo} 1–${THRU}`, "Net revenue so far")}${CMPS.map(mm => H("vs" + mm, "vs " + MN[mm-1], `Same dates in ${MN[mm-1]}, in % and dollars`)).join("")}${H("pace", "MTD pace", "Average per open day this month, without membership billing days", "dy")}${H("dv", "vs " + cm, `This month's days against the average of the same weekdays in ${cm}, without membership billing days`, "dy")}${H("inc", "Increase needed", `Extra per open day, on top of ${mo}'s pace on the same weekdays, to reach the target`, "dy")}</tr></thead>
       <tbody>${R.map(row).join("")}${grp.map(row).join("")}</tbody></table>`;
   }
   (function(){ const el = document.getElementById("mtd-ov");
     const go = s => { const t = document.querySelector(`#mtd-tiles .tile[data-s="${s}"]`); if (!t) return; if (!t.classList.contains("open")) t.querySelector(".th").click(); t.scrollIntoView({behavior: "smooth", block: "start"}); };
-    el.addEventListener("click", e => { const c = e.target.closest("[data-c]"), k = e.target.closest("[data-k]"), v = e.target.closest("td.vs"), r = e.target.closest("tr[data-s]");
-      if (c) { ov.c = +c.dataset.c; overview(); el.querySelector(`[data-c="${ov.c}"]`).focus(); }
-      else if (k) { const n = k.dataset.k; ov.d = ov.k === n ? -ov.d : n === "s" ? 1 : -1; ov.k = n; overview(); el.querySelector(`[data-k="${n}"]`).focus(); }
-      else if (v) { ov.usd = !ov.usd; overview(); } else if (r) go(r.dataset.s); });
+    el.addEventListener("click", e => { const k = e.target.closest("[data-k]"), r = e.target.closest("tr[data-s]");
+      if (k) { const n = k.dataset.k; ov.d = ov.k === n ? -ov.d : n === "s" ? 1 : -1; ov.k = n; overview(); el.querySelector(`[data-k="${n}"]`).focus(); }
+      else if (r) go(r.dataset.s); });
     el.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.matches("tr[data-s]")) go(e.target.dataset.s); });
   })();
   function tiles(){

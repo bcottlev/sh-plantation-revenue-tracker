@@ -79,7 +79,7 @@ The month-to-date section (CSS, HTML and JS) lives entirely in **`tools/add_mtd_
 
 - **Overview table** ("MTD by store" fold, open by default, first thing in the section, `overview()`; Bryan designed it 12/19): Month to date (net, vs the chosen month) | Daily (MTD pace, vs the chosen month, increase needed). Highest month-to-date revenue first (Bryan, 12/19), then Broward+, Palm Beach County and Total system last. Keep his column names; avoid the word "normal".
   - Daily figures leave out membership billing days. "vs Nov" compares with the same weekdays in all of November. Increase needed = projected shortfall / open days left.
-  - `OPENED` shows "new" for months before a store opened. Click a header to sort, a "vs" figure for dollars, a store to open its tile.
+  - `OPENED` shows "new" for months before a store opened. Month to date has a "vs" column for each of the last three months (no month switch), each showing % with the dollar difference beside it (Bryan, 12/21; under it on phones, where the table scrolls sideways). The Daily "vs" column compares with last month. Click a header to sort, a store to open its tile.
 - **Store tiles:** sorted by gap at pace, worst first.
   - Collapsed tile:
     - "±$X.Xk at pace": projected month end minus target. Green if it clears the target, amber if within 5% short, red otherwise.
