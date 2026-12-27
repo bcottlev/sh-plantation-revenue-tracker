@@ -75,10 +75,11 @@ Keep it short. Cover:
 
 `DATA_BY_LOC` holds `{"Store": [["MM-DD", weekday 0=Mon..6=Sun, net, nonmembership, batch 1=billing day], ...]}`. It is rebuilt from `data/mytime.csv` by `tools/build_dow.py` and spliced in by `refresh_pages.py`.
 
-The month-to-date section (CSS, HTML and JS) lives entirely in **`tools/add_mtd_section.py`**. Edit it there and re-run `python3 tools/add_mtd_section.py day-of-week/index.html`; it is idempotent. Then run `tools/build_planner.py`. Never edit the section directly in the HTML, because the next refresh overwrites it.
+The month-to-date section (CSS, HTML and JS) lives entirely in **`tools/add_mtd_section.py`**. Edit it there and re-run `python3 tools/add_mtd_section.py day-of-week/index.html`; it is idempotent. Then run `tools/add_health_section.py day-of-week/index.html` (the MTD step strips the store health styles) and `tools/build_planner.py`, or just run `tools/refresh_pages.py`, which does all three. Never edit the section directly in the HTML, because the next refresh overwrites it.
 
-- **Overview table** ("MTD by store" fold, open by default, first thing in the section, `overview()`; Bryan designed it 12/19): Month to date (net, vs the chosen month) | Daily (MTD pace, vs the chosen month, increase needed). Highest month-to-date revenue first (Bryan, 12/19), then Broward+, Palm Beach County and Total system last. Keep his column names; avoid the word "normal".
+- **Overview table** ("MTD by store" fold, open by default, first thing in the section, `overview()`; Bryan designed it 12/19): Month to date (net, vs the chosen month) | Month end (projected, % of target, as two columns; Bryan, 12/25) | Daily (MTD pace, vs the chosen month, increase needed). Highest month-to-date revenue first (Bryan, 12/19), then Broward+, Palm Beach County and Total system last. Keep his column names; avoid the word "normal".
   - Daily figures leave out membership billing days. "vs Nov" compares with the same weekdays in all of November. Increase needed = projected shortfall / open days left.
+  - Projected = `model().mid`: net so far + each remaining day at its 6-week weekday average times `paceR`, closed days zero, holiday eves as Saturdays. Same number as the tiles' gap at pace and the system line.
   - `OPENED` shows "new" for months before a store opened. Month to date has a "vs" column for each of the last three months (no month switch), each showing % with the dollar difference beside it (Bryan, 12/21; under it on phones, where the table scrolls sideways). The Daily "vs" column compares with last month. Click a header to sort, a store to open its tile.
 - **Store tiles:** sorted by gap at pace, worst first.
   - Collapsed tile:

@@ -75,14 +75,14 @@ body.dark .mtd-copy{background:var(--daisy);border-color:var(--daisy);color:#1C2
 .mtd-copy:focus-visible{outline:2px solid var(--skye);outline-offset:2px}
 .mtd-pre{white-space:pre-wrap;background:var(--skye-8);border-radius:8px;padding:10px 12px;font-size:13px;color:var(--ink);margin-top:8px}
 
-.ov{margin:8px 0 0}
+.ov{margin:8px 0 0;overflow-x:auto;-webkit-overflow-scrolling:touch}
 .ov-top{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin-bottom:8px;font-size:13px;color:var(--mute)}.ov-top .seg{margin:0}
 .ov table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
 .ov th,.ov td{padding:9px 10px;text-align:right;font-size:14.5px;font-weight:400;color:var(--ink);white-space:nowrap;border-bottom:1px solid var(--line)}
 .ov thead th{font-size:12.5px;font-weight:600;color:var(--mute);vertical-align:bottom}.ov thead button{all:unset;cursor:pointer;white-space:normal}.ov thead button:hover{color:var(--skye)}.ov thead button:focus-visible{outline:2px solid var(--skye);outline-offset:2px}
 .ov thead .on{color:var(--ink);text-decoration:underline;text-decoration-color:var(--skye);text-decoration-thickness:2px;text-underline-offset:4px}
 .ov thead .g th{font-size:13px;font-weight:700;color:var(--shadow);text-align:center;border-bottom:0;padding-bottom:2px}.ov thead .g td{border-bottom:0}body.dark .ov thead .g th{color:var(--ink)}
-.ov .dy{background:var(--skye-8)}.ov td.dy:nth-child(6),.ov thead tr:not(.g) th:nth-child(6),.ov .g .dy{border-left:1.5px solid var(--line)}
+.ov .dy{background:var(--skye-8)}.ov td.me,.ov th.me,.ov .mp+.dy,.ov th.me+.dy{border-left:1.5px solid var(--line)}.ov td.me{font-weight:600}.ov td.mp{color:var(--mute)}.ov td.me.g b{color:var(--great)}.ov td.me.a b{color:#8A5F00}.ov td.me.r b{color:var(--bad)}body.dark .ov td.me.a b{color:#E6B84A}.ov td.me b{font-weight:inherit}
 .ov tr>:first-child{text-align:left;padding-left:0}.ov tbody th{font-weight:600;white-space:normal}
 .ov tr[data-s]{cursor:pointer}.ov tr[data-s]:hover>*{background:var(--skye-20)}.ov tr[data-s]:focus-visible{outline:2px solid var(--skye);outline-offset:-2px}
 .ov tr.grp>*{font-weight:700}.ov tr:not(.grp)+tr.grp>*{border-top:2px solid var(--ink-70)}
@@ -406,7 +406,7 @@ JS = r'''
     const both = rows.filter(r => r.cc != null && r.p != null), sc = both.reduce((a,r) => a + r.cc, 0), sp = both.reduce((a,r) => a + r.p, 0);
     return {html, ax, sc, sp, first: rows.find(r => r.first)};
   }
-  // ---------- overview table: month to date | daily ----------
+  // ---------- overview table: month to date | month end | daily ----------
   const OPENED = {"Cooper City": 12};                        // month a new store opened: months before it are shown as "new"
   const OVG = [["Broward+", ["Plantation","Cooper City","PBG East","PBG Northlake"]], ["Palm Beach County", ["Wellington","Lake Worth","West Palm Beach","Boynton Beach","Boca Raton"]], ["Total system", STORES]]
     .map(([n,l]) => [n, l.filter(s => STORES.includes(s))]).filter(g => g[1].length > 1);
@@ -419,24 +419,25 @@ JS = r'''
     const net = (mm) => G[s][mm] ? G[s][mm].net.slice(0, Math.min(THRU, DIM(mm))).reduce((a,b) => a + b, 0) : 0;
     const short = m.T.t - m.mid;
     const pv = {}, nw = {}; CMPS.forEach(mm => { pv[mm] = net(mm); nw[mm] = OPENED[s] > mm || !has(s, mm); });
-    return {s, mtd: m.mtd, prev: net(c), pv, nw, isNew, pace: t.length ? act / t.length : 0, dv: isNew || !like.length ? null : like.reduce((a,x) => a + x.v - mean(x.w), 0) / like.length,
+    return {s, mtd: m.mtd, proj: m.mid, prev: net(c), pv, nw, isNew, pace: t.length ? act / t.length : 0, dv: isNew || !like.length ? null : like.reduce((a,x) => a + x.v - mean(x.w), 0) / like.length,
       short, open: m.open, inc: m.open ? short / m.open : short, cls: short <= 0 ? "g" : short <= .05 * m.T.t ? "a" : "r", T: m.T.t};
   }
   function overview(){
-    const c = ov.c, R = STORES.map(s => ovRow(s, c)), val = (k => ({s: r => r.s, mtd: r => r.mtd, pace: r => r.pace, dv: r => r.dv == null ? -Infinity : r.dv, inc: r => r.inc}[k] || (r => { const mm = +k.slice(2); return r.nw[mm] || !r.pv[mm] ? -Infinity : r.mtd / r.pv[mm]; })))(ov.k);
+    const c = ov.c, R = STORES.map(s => ovRow(s, c)), val = (k => ({s: r => r.s, mtd: r => r.mtd, proj: r => r.proj, pt: r => r.proj / r.T, pace: r => r.pace, dv: r => r.dv == null ? -Infinity : r.dv, inc: r => r.inc}[k] || (r => { const mm = +k.slice(2); return r.nw[mm] || !r.pv[mm] ? -Infinity : r.mtd / r.pv[mm]; })))(ov.k);
     R.sort((a,b) => { const x = val(a), y = val(b); return (x < y ? -1 : x > y ? 1 : 0) * ov.d; });
     const grp = OVG.map(([n,l]) => { const g = R.filter(r => l.includes(r.s)), S = f => g.reduce((a,r) => a + (f(r) || 0), 0), short = S(r => r.short), open = Math.max(...g.map(r => r.open)), T = S(r => r.T);
       const pv = {}, nw = {}; CMPS.forEach(mm => { pv[mm] = S(r => r.pv[mm]); nw[mm] = g.every(r => r.nw[mm]); });
-      return {s: n, grp: true, mtd: S(r => r.mtd), prev: S(r => r.prev), pv, nw, pace: S(r => r.pace), dv: g.some(r => r.dv != null) ? S(r => r.dv) : null, short, inc: open ? short / open : short, open, cls: short <= 0 ? "g" : short <= .05 * T ? "a" : "r"}; });
+      return {s: n, grp: true, mtd: S(r => r.mtd), proj: S(r => r.proj), T, prev: S(r => r.prev), pv, nw, pace: S(r => r.pace), dv: g.some(r => r.dv != null) ? S(r => r.dv) : null, short, inc: open ? short / open : short, open, cls: short <= 0 ? "g" : short <= .05 * T ? "a" : "r"}; });
     const cm = MN[c-1], mo = MN[CUR-1];
     const need = r => !r.open ? (r.short > 0 ? "missed by " + fmt(r.short) : "target hit") : r.inc < 1 ? "on pace" : "+" + fmt(r.inc);
     const row = r => `<tr${r.grp ? ' class="grp"' : ` data-s="${r.s}" tabindex="0"`}><th scope="row">${r.s}</th><td>${fmt(r.mtd)}</td>
       ${CMPS.map(mm => `<td class="vs" title="${r.nw[mm] ? (OPENED[r.s] ? "Opened in " + MN[OPENED[r.s]-1] : "No data") : `${MN[mm-1]} 1–${Math.min(THRU, DIM(mm))}: ${fmt(r.pv[mm])}`}">${r.nw[mm] || !r.pv[mm] ? '<span class="nw">new</span>' : (p => (p > 0 ? "+" : p < 0 ? "−" : "") + Math.abs(p) + "%")(pct(r.mtd, r.pv[mm])) + ` <span class="usd">(${fmt(Math.abs(r.mtd - r.pv[mm]))})</span>`}</td>`).join("")}
+      <td class="me ${r.cls}" title="Target ${fmt(r.T)}: ${r.short <= 0 ? fmt(-r.short) + " over" : fmt(r.short) + " short"}"><b>${fmt(r.proj)}</b></td><td class="mp">${Math.floor(r.proj / r.T * 100)}%</td>
       <td class="dy">${fmt(r.pace)}</td><td class="dy">${r.dv == null ? '<span class="nw">new</span>' : sgn(r.dv)}</td><td class="dy need ${r.cls}">${need(r)}</td></tr>`;
     const H = (k, l, t, x) => `<th scope="col" class="${x || ""}${ov.k === k ? " on" : ""}"${ov.k === k ? ` aria-sort="${ov.d < 0 ? "descending" : "ascending"}"` : ""}><button type="button" data-k="${k}" title="${t}">${l}</button></th>`;
     document.getElementById("mtd-ov").innerHTML = `
-      <table><thead><tr class="g"><td></td><th colspan="${1 + CMPS.length}" scope="colgroup">Month to date</th><th colspan="3" scope="colgroup" class="dy">Daily</th></tr>
-      <tr>${H("s", "Store", "Sort by name")}${H("mtd", `${mo} 1–${THRU}`, "Net revenue so far")}${CMPS.map(mm => H("vs" + mm, "vs " + MN[mm-1], `Same dates in ${MN[mm-1]}, in % and dollars`)).join("")}${H("pace", "MTD pace", "Average per open day this month, without membership billing days", "dy")}${H("dv", "vs " + cm, `This month's days against the average of the same weekdays in ${cm}, without membership billing days`, "dy")}${H("inc", "Increase needed", `Extra per open day, on top of ${mo}'s pace on the same weekdays, to reach the target`, "dy")}</tr></thead>
+      <table><thead><tr class="g"><td></td><th colspan="${1 + CMPS.length}" scope="colgroup">Month to date</th><th colspan="2" scope="colgroup" class="me">Month end</th><th colspan="3" scope="colgroup" class="dy">Daily</th></tr>
+      <tr>${H("s", "Store", "Sort by name")}${H("mtd", `${mo} 1–${THRU}`, "Net revenue so far")}${CMPS.map(mm => H("vs" + mm, "vs " + MN[mm-1], `Same dates in ${MN[mm-1]}, in % and dollars`)).join("")}${H("proj", "Projected", `Net revenue so far plus each day left in ${mo}: the last 6 weeks' average for that weekday at this month's pace. Closed days count as zero.`, "me")}${H("pt", "% of target", "Projected month end as a share of the store's target", "mp")}${H("pace", "MTD pace", "Average per open day this month, without membership billing days", "dy")}${H("dv", "vs " + cm, `This month's days against the average of the same weekdays in ${cm}, without membership billing days`, "dy")}${H("inc", "Increase needed", `Extra per open day, on top of ${mo}'s pace on the same weekdays, to reach the target`, "dy")}</tr></thead>
       <tbody>${R.map(row).join("")}${grp.map(row).join("")}</tbody></table>`;
   }
   (function(){ const el = document.getElementById("mtd-ov");
