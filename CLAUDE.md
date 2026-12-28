@@ -87,10 +87,10 @@ The month-to-date section (CSS, HTML and JS) lives entirely in **`tools/add_mtd_
     - The latest day vs the same day a week earlier.
     - A progress bar of month to date / target. Its tick is the weighted expected-to-date: the store's own weekday normals plus the 1st's membership billing.
   - Expanded tile:
-    - This week vs the same weekday 1, 2 and 3 weeks back; a dashed outline marks a day that fell in last month.
+    - This week vs the same weekday 1, 2 and 3 weeks back, in its own show/hide fold (`.tf`, key `w<store>`); a dashed outline marks a day that fell in last month.
     - Matching-days total and data warnings.
-    - Daily targets for the rest of the month.
-    - "Copy for Slack", which only copies; Bryan reviews before sending.
+    - Two charts for that store vs last month (`TC`): ahead or behind month to date, and each day (days to come show a Daisy bar: the daily target needed to hit the month target, the same `x.tgt` the Slack copy uses). Each has its own show/hide heading (`.tf`, open by default, remembered in localStorage `dow.tf`). They replaced the "Rest of" daily target cards (Bryan, 12/28).
+    - "Copy for Slack" (still the daily targets), which only copies; Bryan reviews before sending.
     - "Weekday analysis ↓", which switches the lower view to that store.
 - **Model** (`wstats`, `model`):
   - Each store's last 42 days give per-weekday mean, p25 and p75. Billing days and the 1st are excluded.
