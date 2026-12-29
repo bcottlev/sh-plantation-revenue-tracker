@@ -6,6 +6,18 @@ import sys, re
 
 CSS = r'''
 /* ---- month to date (MTD) ---- */
+/* top bar: data date badge + refresh */
+.bar{flex-wrap:wrap;row-gap:8px}
+.fresh{display:flex;align-items:center;gap:8px;padding:4px 0 4px 4px}
+.fresh .asof{display:inline-flex;align-items:baseline;gap:7px;background:var(--daisy);color:var(--shadow);border-radius:999px;padding:5px 14px;font-size:15px;font-weight:700;white-space:nowrap}
+.fresh .asof small{font-size:10.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;opacity:.75}
+.fresh .asof.old{background:var(--bad-soft);color:var(--bad);box-shadow:inset 0 0 0 1.5px var(--bad)}
+.fresh .rf{display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:12.5px;font-weight:600;color:var(--ink-70);background:transparent;border:1px solid var(--line);border-radius:999px;padding:5px 12px;cursor:pointer}
+.fresh .rf:hover{border-color:var(--skye);color:var(--skye)}
+.fresh .rf.spin svg{animation:rfspin .8s linear infinite}
+@keyframes rfspin{to{transform:rotate(360deg)}}
+@media (max-width:900px){.fresh{order:9;flex-basis:100%;padding:2px 0 10px}}
+body.dark .fresh .asof:not(.old){background:#3A3725;color:#F3E28A;box-shadow:inset 0 0 0 1.5px var(--daisy)}
 .mtd{margin:0 0 34px;padding-bottom:26px;border-bottom:2px solid var(--daisy)}
 .mtd h2.mtd-h{font-family:Fraunces,"Cooper Light",Georgia,serif;font-weight:300;font-variation-settings:"SOFT" 100,"opsz" 96;font-size:clamp(28px,6vw,42px);line-height:1.05;margin:0 0 6px;color:var(--shadow)}
 body.dark .mtd h2.mtd-h{color:var(--ink)}
@@ -524,9 +536,14 @@ JS = r'''
     document.getElementById("mtd-ft").textContent = `Trends · ${MEAS[st.m].toLowerCase()}, ${MN[CUR-1]} vs earlier months, day by day`;
     prep(); drawA(); drawB();
   }
-  // data freshness in the top bar
-  (function(){ const cr = document.querySelector(".bar .crumb"); if (!cr) return; const d = new Date(YEAR, CUR-1, THRU), now = new Date(), age = Math.floor((new Date(now.getFullYear(), now.getMonth(), now.getDate()) - d) / 864e5);
-    cr.innerHTML = `Daily Revenue Tracker <span>· data through ${DNS[d.getDay()]} ${CUR}/${THRU}${age > 1 ? ` · <b style="color:var(--bad)">${age} days old</b>` : ""}</span>`; })();
+  // data freshness in the top bar: a clear "Data through" badge and a refresh button
+  (function(){ const bar = document.querySelector(".bar"), cr = bar && bar.querySelector(".crumb"); if (!cr) return;
+    const d = new Date(YEAR, CUR-1, THRU), now = new Date(), age = Math.floor((new Date(now.getFullYear(), now.getMonth(), now.getDate()) - d) / 864e5);
+    cr.innerHTML = `Daily Revenue Tracker`;
+    let f = bar.querySelector(".fresh"); if (!f) { f = document.createElement("div"); f.className = "fresh"; cr.after(f); }
+    f.innerHTML = `<span class="asof${age > 1 ? " old" : ""}" title="Latest day in the MyTime exports"><small>Data through</small>${DNS[d.getDay()]} ${MN[CUR-1]} ${THRU}${age > 1 ? ` · ${age} days old` : ""}</span>`
+      + `<button type="button" class="rf" aria-label="Refresh the page"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9"/><path d="M14 2v3.5h-3.5"/></svg>Refresh</button>`;
+    f.querySelector(".rf").addEventListener("click", e => { e.currentTarget.classList.add("spin"); const u = new URL(location.href); u.searchParams.set("r", Date.now()); try { location.replace(u.href); } catch (_) { location.reload(); } }); })();
   tiles();
   render();
   // outreach person colours: softer palette in dark mode, original in light

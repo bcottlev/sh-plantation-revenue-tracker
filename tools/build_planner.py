@@ -19,8 +19,10 @@ ns = {"__file__": os.path.join(REPO, "tools", "add_mtd_section.py")}
 exec(src[: src.index("p = sys.argv[1]")], ns)
 
 a = open(P).read()
-a = re.sub(r"\n/\* ---- month to date \(MTD\) ---- \*/.*?(?=\n</style>)", "", a, count=1, flags=re.S)
-a = a.replace("\n</style>", ns["CSS"] + "</style>", 1)
+# Replace everything from the MTD marker to </style> (the page's last rules), so the CSS always refreshes.
+a, n0 = re.subn(r"\n/\* ---- month to date \(MTD\) ---- \*/.*?</style>", lambda _: ns["CSS"] + "</style>", a, count=1, flags=re.S)
+if not n0:
+    a = a.replace("</style>", ns["CSS"] + "</style>", 1)
 a, n1 = re.subn(r'<section class="mtd" id="mtd"[^>]*>.*?</section>\n',
                 lambda _: ns["HTML"].replace('<section class="mtd" id="mtd">', '<section class="mtd" id="mtd" style="border-bottom:0">') + "\n",
                 a, count=1, flags=re.S)
