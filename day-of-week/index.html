@@ -1535,8 +1535,6 @@ render();
             const open = TF[k + t.s] !== false, id = "tc" + k + i;
             return `<p class="tf" role="button" tabindex="0" data-tf="${k + t.s}" aria-controls="${id}" aria-expanded="${open}">${l}</p>
           <div class="tcf${open ? "" : " closed"}" id="${id}"><div class="mtd-leg">${lg}</div><div class="mtd-fig" data-fig="${k}" data-s="${t.s}"><svg role="img" aria-label="${l}, ${t.s}"></svg><div class="mtd-tip" hidden></div></div></div>`; }).join("")}
-          <div class="acts"><button type="button" class="mtd-copy" data-copy="${t.s}">Copy for Slack</button><button type="button" class="mtd-ghost" data-open="${t.s}">Weekday analysis ↓</button><span class="mtd-note" data-out="${t.s}"></span></div>
-          <pre class="mtd-pre" data-pre="${t.s}" hidden></pre>
         </div></div>`; }).join("");
     document.querySelectorAll("#mtd-tiles .mtd-fig").forEach(fig => { const svg = fig.querySelector("svg"), ch = chOf([fig.dataset.s], TC), m = T.find(x => x.s === fig.dataset.s).m;
       if (fig.dataset.fig === "b") { ch.tg = Array(31).fill(null); m.days.forEach(x => { if (x.k !== "closed" && x.tgt > 0) ch.tg[x.d-1] = x.tgt; }); }
