@@ -8,7 +8,7 @@ store. Run by refresh_pages.py after every data update.
 import csv, os, re, json, calendar, collections, subprocess, datetime as D
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OVERRIDE = {"Cooper City": 10500}  # same as DEF_T in add_mtd_section.py (Dec 2026)
+OVERRIDE = {"Plantation": 37000, "Cooper City": 10500}  # same as DEF_T in add_mtd_section.py (Dec 2026)
 
 def weekdays(through):
     """Per store, Mon..Sun average net over the last 6 weeks, from the tracker page's own

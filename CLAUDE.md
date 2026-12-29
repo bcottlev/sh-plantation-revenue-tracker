@@ -115,13 +115,13 @@ The month-to-date section (CSS, HTML and JS) lives entirely in **`tools/add_mtd_
 
 | Store | Monthly target | Basis |
 |---|---|---|
-| Plantation | Dec $38,100 (Nov $34,000) | Dec: Nov actual +10%, per Bryan 12/2 (Nov was Alina's bonus target) |
+| Plantation | Dec $37,000 (Nov $34,000) | Dec: set by Bryan 12/28 (was $38,100, Nov actual +10%, from 12/2; Nov was Alina's bonus target) |
 | PBG East | Dec $33,200 (Nov $28,500) | Dec: Nov actual +10% (Nov was Tori's bonus target) |
 | PBG Northlake | Dec $18,000 (Nov $17,000) | Dec: Nov actual +10% (Nov was Tori's bonus target) |
 | Cooper City | Dec $10,500, Jan $14,000 (stretch $16,000; floor $12,000) | Set by Bryan 12/16 from membership billing trend: the 12/1 and 12/7 billing batches (~$4,900) recur monthly, plus new sign-ups. Nov +10% was far too low |
 | Others | prior month × 1.1, rounded to $100 | default |
 
-Bryan set every store to prior month +10% for December, so `DEF_T` (bonus-target overrides) is empty except Cooper City, which Bryan set by hand on 12/16 (its Nov +10% default was far too low). Ask each month whether bonus targets apply before putting numbers back in it.
+Bryan set every store to prior month +10% for December, so `DEF_T` (bonus-target overrides) is empty except Cooper City, which Bryan set by hand on 12/16 (its Nov +10% default was far too low), and Plantation, which Bryan set to $37,000 on 12/28. Both overrides apply to whatever month is current, so take Plantation out (or reset it) at the January rollover. Ask each month whether bonus targets apply before putting numbers back in it.
 
 - **Where they live today:**
   - `DEF_T` in `tools/add_mtd_section.py`
