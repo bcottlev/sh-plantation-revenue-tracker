@@ -347,12 +347,6 @@ body.dark .tip b{color:#1C2D5A}
 .fresh .rf.spin svg{animation:rfspin .8s linear infinite}
 @keyframes rfspin{to{transform:rotate(360deg)}}
 @media (max-width:900px){.fresh{order:9;flex-basis:100%;margin-left:0;padding:4px 0 8px}.bar .fresh ~ .theme{margin-left:auto}}
-.mtd{margin:0 0 34px;padding-bottom:26px;border-bottom:2px solid var(--daisy)}
-.mtd h2.mtd-h{font-family:Barlow,"Trade Gothic",system-ui,sans-serif;font-weight:600;font-size:clamp(22px,4.2vw,30px);letter-spacing:-.01em;line-height:1.12;margin:0 0 4px;color:var(--shadow)}
-.mtd #mtd-eyebrow{font-size:11px;letter-spacing:.12em;color:var(--mute);margin:0 0 6px}
-.mtd #mtd-sub{font-size:13.5px;color:var(--ink-70);font-variant-numeric:tabular-nums}.mtd #mtd-sub b{color:var(--shadow)}
-body.dark .mtd #mtd-sub b{color:var(--ink)}
-body.dark .mtd h2.mtd-h{color:var(--ink)}
 .mtd .controls{margin:14px 0 14px}
 .mtd-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:4px 0 4px}
 .mtd-kpi{background:var(--skye-8);border-radius:12px;padding:12px 14px;border-top:3px solid var(--skye)}
@@ -370,7 +364,6 @@ body.dark .mtd-kpi b{color:var(--ink)}
 .mtd-tip{position:absolute;z-index:6;pointer-events:none;background:var(--white);color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:8px 10px;font-size:12.5px;line-height:1.4;box-shadow:0 4px 14px rgba(28,45,90,.18);white-space:nowrap}
 .mtd-tip b{display:block}.mtd-tip i{display:inline-block;width:10px;height:6px;border-radius:2px;margin-right:6px}.mtd-tip .s{color:var(--mute);font-size:11.5px}
 .mtd-note{font-size:12.5px;color:var(--mute);margin:6px 0 0}
-.mtd .fold{margin-top:16px}
 .mtd-t{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;margin-top:8px}
 .mtd-t th{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);text-align:right;padding:0 0 8px;border-bottom:1.5px solid var(--line);white-space:nowrap}
 .mtd-t th:first-child,.mtd-t td:first-child{text-align:left}
@@ -517,6 +510,44 @@ body.dark .mtd-t tr.grp td{border-top-color:#5A5955}body.dark .mtd-pre{backgroun
  .mtd-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
  .mtd-t td{font-size:13px}.mtd-t th{font-size:10px;letter-spacing:.08em}.mtd-t .mtd-bar{display:none}
 }
+/* ---- page layout, shared by the main page and the planner (Bryan, 12/29): three groups (month to date, store health, store detail).
+   Each group is a small label (topic · period · scope), a one-line answer and plain rows that open.
+   Only the labels are capitals. A row is just its name: what is inside goes in its hover text. ---- */
+body .mtd,body .hl,body .sect#weekday{margin:0 0 56px;padding:0;border:0}
+body .ghead{margin:0 0 14px}
+body .ghead>.eyebrow{font-size:11px;letter-spacing:.12em;color:var(--mute);margin:0 0 6px}
+body .ghead h2{font-family:Barlow,"Trade Gothic",system-ui,sans-serif;font-weight:600;font-size:clamp(19px,3.4vw,22px);letter-spacing:-.01em;line-height:1.15;margin:0 0 4px;color:var(--shadow)}
+body .mtd .ghead h2{font-size:clamp(22px,4.2vw,30px);line-height:1.12}
+body .ghead>.range{font-size:13.5px;font-weight:500;color:var(--ink-70);font-variant-numeric:tabular-nums;margin:0}
+body .ghead>.range b{color:var(--shadow);font-weight:700}
+body.dark .ghead h2,body.dark .ghead>.range b{color:var(--ink)}
+body .ghead .up{color:var(--great)}body .ghead .down{color:var(--bad)}
+body .rows{border-bottom:1px solid var(--line)}
+body .fold.row{display:flex;align-items:baseline;gap:10px;margin:0;padding:12px 2px;border:0;border-top:1px solid var(--line);border-radius:0;font-size:15px;font-weight:600;letter-spacing:0;text-transform:none;line-height:1.3;color:var(--shadow)}
+body.dark .fold.row{color:var(--ink)}
+body .fold.row:hover{color:var(--skye)}
+body .fold.row::before{align-self:center;border-left-width:6px;border-top-width:4px;border-bottom-width:4px;opacity:.45}
+body .fold.row::after,body .fold.sub::after{content:none}
+body .fold.row+.fbody:not(.closed){padding:2px 0 26px}
+body .fold.sub{margin:12px 0 0;padding:6px 0;border:0;font-size:13px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--ink-70)}
+/* the charts inside a store tile open the same quiet way */
+body .tile .tf{font-size:13px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--ink-70);margin:12px 0 0;padding:10px 0 2px;border-bottom:0;border-top:1px solid var(--line)}
+body .tile .tf:hover{color:var(--skye)}
+body .tile .tf::before{border-left-width:6px;border-top-width:4px;border-bottom-width:4px;opacity:.45}
+body .tile .tf::after,body .tile .tf[aria-expanded]::after{content:none}
+body .tile .body>.tf:first-child{border-top:0;margin-top:0;padding-top:8px}
+body .days,body .periods,body .sect#weekday .days,body .sect#weekday .periods{margin:0}
+body .mtd-tiles{margin:10px 0 0}
+body #wkbody>.range{margin:8px 0 0}
+body #otable{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media (max-width:640px){body .fold.row{padding:13px 2px}body .mtd,body .hl,body .sect#weekday{margin-bottom:44px}}
+/* store picker in the store detail heading: the store name with a caret; the real select lies over it, invisible */
+body .pick{position:relative;display:inline-flex;align-items:center;gap:9px;cursor:pointer;border-radius:6px}
+body .pick::after{content:"";border-left:5px solid transparent;border-right:5px solid transparent;border-top:6px solid currentColor;opacity:.45;margin-top:3px}
+body .pick:hover{color:var(--skye)}
+body .pick select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px;border:0;margin:0}
+body .pick:has(select:focus-visible){outline:2px solid var(--skye);outline-offset:3px}
+body #locctl{display:none}
 .tile [data-open]{display:none}</style>
 </head>
 <body>
@@ -527,14 +558,17 @@ body.dark .mtd-t tr.grp td{border-top-color:#5A5955}body.dark .mtd-pre{backgroun
   <div class="theme"><span id="themelabel">Dark mode</span><button class="switch" id="themeswitch" role="switch" aria-checked="false" aria-label="Dark mode"></button></div>
 </div>
 <section class="mtd" id="mtd" style="border-bottom:0">
-  <p class="eyebrow" id="mtd-eyebrow"></p>
-  <h2 class="mtd-h" id="mtd-head"></h2>
-  <p class="range" id="mtd-sub"></p>
-  <p class="eyebrow fold" role="button" tabindex="0" aria-controls="mtd-ovb" aria-expanded="true" data-open="1" id="mtd-ovt">MTD by store</p>
+  <div class="ghead">
+    <p class="eyebrow" id="mtd-eyebrow"></p>
+    <h2 class="mtd-h" id="mtd-head"></h2>
+    <p class="range" id="mtd-sub"></p>
+  </div>
+  <div class="rows">
+  <p class="fold row" role="button" tabindex="0" aria-controls="mtd-ovb" aria-expanded="true" data-open="1" id="mtd-ovt" title="Every store's month to date against the last three months, its projected month end against target, and its daily pace.">By store</p>
   <div id="mtd-ovb" class="fbody"><div class="ov" id="mtd-ov"></div></div>
-  <p class="eyebrow fold" role="button" tabindex="0" aria-controls="mtd-tlb" aria-expanded="true" data-open="1" id="mtd-tlt">Store pace and daily targets</p>
+  <p class="fold row" role="button" tabindex="0" aria-controls="mtd-tlb" aria-expanded="false" id="mtd-tlt" title="One tile per store: where it stands against the pace it needs, and the revenue needed each remaining day to reach the target. Open a tile for the detail.">Pace and daily targets</p>
   <div id="mtd-tlb" class="fbody"><div class="mtd-tiles" id="mtd-tiles"></div></div>
-  <p class="eyebrow fold" role="button" tabindex="0" aria-controls="mtd-trends" aria-expanded="false" id="mtd-ft"></p>
+  <p class="fold row" role="button" tabindex="0" aria-controls="mtd-trends" aria-expanded="false" id="mtd-ft" title="This month against earlier months, day by day, for the whole system or one store.">Trend vs earlier months</p>
   <div id="mtd-trends" class="fbody">
     <div class="controls">
       <div class="ctlrow">
@@ -554,105 +588,8 @@ body.dark .mtd-t tr.grp td{border-top-color:#5A5955}body.dark .mtd-pre{backgroun
       <p class="mtd-note">Hover or tap either chart for that day.</p>
     </div>
   </div>
+  </div>
 </section>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 <footer><p>Net revenue from MyTime exports. Memberships = membership charges less membership discounts; add-ons &amp; other = everything else. Boca Raton West is not in the exports.</p></footer>
 </div>
@@ -932,7 +869,7 @@ const DATA_BY_LOC = {"Boca Raton":[["01-01",3,6396.5,-45.0,1],["01-02",4,264.0,1
       <tbody>${R.map(row).join("")}${grp.map(row).join("")}</tbody></table>`;
   }
   (function(){ const el = document.getElementById("mtd-ov");
-    const go = s => { const t = document.querySelector(`#mtd-tiles .tile[data-s="${s}"]`); if (!t) return; if (!t.classList.contains("open")) t.querySelector(".th").click(); t.scrollIntoView({behavior: "smooth", block: "start"}); };
+    const go = s => { const t = document.querySelector(`#mtd-tiles .tile[data-s="${s}"]`); if (!t) return; const tl = document.getElementById("mtd-tlt"); if (tl && tl.getAttribute("aria-expanded") !== "true") tl.click(); if (!t.classList.contains("open")) t.querySelector(".th").click(); t.scrollIntoView({behavior: "smooth", block: "start"}); };
     el.addEventListener("click", e => { const k = e.target.closest("[data-k]"), r = e.target.closest("tr[data-s]");
       if (k) { const n = k.dataset.k; ov.d = ov.k === n ? -ov.d : n === "s" ? 1 : -1; ov.k = n; overview(); el.querySelector(`[data-k="${n}"]`).focus(); }
       else if (r) go(r.dataset.s); });
@@ -986,7 +923,6 @@ const DATA_BY_LOC = {"Boca Raton":[["01-01",3,6396.5,-45.0,1],["01-02",4,264.0,1
     const cp = e.target.closest("[data-copy]"); if (cp) { const s = cp.dataset.copy, out = document.querySelector(`[data-out="${s}"]`), pre = document.querySelector(`[data-pre="${s}"]`);
       try { await navigator.clipboard.writeText(TXT[s]); out.textContent = "Copied. Review it before you send it."; pre.hidden = true; }
       catch (er) { pre.textContent = TXT[s]; pre.hidden = false; out.textContent = "Copy didn't work here; select the text below."; } return; }
-    const op = e.target.closest("[data-open]"); if (op) { const b = document.querySelector(`#locseg button[data-loc="${op.dataset.open}"]`); if (b) b.click(); const wt = document.getElementById("wktitle"); if (wt && wt.getAttribute("aria-expanded") !== "true") wt.click(); const h = wt || document.getElementById("latestline"); if (h) h.scrollIntoView({behavior:"smooth", block:"start"}); }
   });
   function render(){
     seg("mtd-meas", Object.entries(MEAS), "m"); seg("mtd-cmp", CMPS.map(m => [m, MN[m-1]]), "c");
@@ -998,7 +934,6 @@ const DATA_BY_LOC = {"Boca Raton":[["01-01",3,6396.5,-45.0,1],["01-02",4,264.0,1
     document.getElementById("mtd-ta").textContent = `${st.sel} · ahead or behind ${MN[st.c-1]}, month to date`;
     document.getElementById("mtd-tb").textContent = `${st.sel} · each day, ${MN[CUR-1]} vs ${MN[st.c-1]}`;
     document.getElementById("mtd-lcur").textContent = MN[CUR-1]; document.getElementById("mtd-lcmp").textContent = MN[st.c-1];
-    document.getElementById("mtd-ft").textContent = `Trends · ${MEAS[st.m].toLowerCase()}, ${MN[CUR-1]} vs earlier months, day by day`;
     prep(); drawA(); drawB();
   }
   // data freshness in the top bar: a clear "Data through" badge and a refresh button

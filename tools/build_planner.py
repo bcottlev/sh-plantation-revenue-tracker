@@ -3,8 +3,8 @@
 
 It is the MTD section of day-of-week/index.html on its own: same CSS, HTML and
 script (from tools/add_mtd_section.py), with the current DATA_BY_LOC copied
-from the live page. The "Weekday analysis" button is hidden because the lower
-weekday view is not in this copy.
+from the live page. The lower groups (store health, store detail) are not in
+this copy.
 
 The planner is also published as a claude.ai artifact ("November MTD Planner",
 slug 72e83070-a872-4865-bcf5-c41722138880). Claude Code cannot publish
@@ -24,8 +24,9 @@ a, n0 = re.subn(r"\n/\* ---- month to date \(MTD\) ---- \*/.*?</style>", lambda 
 if not n0:
     a = a.replace("</style>", ns["CSS"] + "</style>", 1)
 a, n1 = re.subn(r'<section class="mtd" id="mtd"[^>]*>.*?</section>\n',
-                lambda _: ns["HTML"].replace('<section class="mtd" id="mtd">', '<section class="mtd" id="mtd" style="border-bottom:0">') + "\n",
+                lambda _: ns["HTML"].replace('<section class="mtd" id="mtd">', '<section class="mtd" id="mtd" style="border-bottom:0">'),
                 a, count=1, flags=re.S)
+a = re.sub(r"</section>\n{3,}", "</section>\n\n", a, count=1)   # earlier builds added a blank line here on every run
 a, n2 = re.subn(r"\n<script>\n/\* ---- month to date section.*?</script>\n", lambda _: ns["JS"], a, count=1, flags=re.S)
 live = open(os.path.join(REPO, "day-of-week", "index.html")).read()
 d = re.search(r"const DATA_BY_LOC = .*?;\n", live).group(0)

@@ -5,7 +5,8 @@ Usage: python3 tools/add_health_section.py day-of-week/index.html [data/mytime.c
 
 Monthly figures per store come from data/mytime.csv (ticket level) and are embedded as
 HEALTH in the section's own script, so re-running after each data refresh updates them.
-The section sits right after the month-to-date section and has two parts:
+The section sits right after the month-to-date section. Its heading gives the one-line answer
+(how many stores are losing members); under it are two rows that open:
   - Membership health: members billed on the 1st by month, and new membership sales.
   - Store scorecard: floor revenue per day, service visits per day, average service
     ticket, discount rate and members, each with a 7-month trend.
@@ -75,11 +76,6 @@ def build(path):
 
 CSS = r'''
 /* ---- store health ---- */
-.hl{margin:0 0 34px;padding-bottom:26px;border-bottom:2px solid var(--daisy)}
-body.dark .hl{border-bottom-color:var(--line)}
-.hl h2.hl-h{font-family:Fraunces,"Cooper Light",Georgia,serif;font-weight:300;font-variation-settings:"SOFT" 100,"opsz" 96;font-size:clamp(26px,5.4vw,38px);line-height:1.08;margin:0 0 6px;color:var(--shadow)}
-body.dark .hl h2.hl-h{color:var(--ink)}
-.hl-q{font-weight:700;font-size:15px;color:var(--shadow);margin:20px 0 4px}body.dark .hl-q{color:var(--ink)}
 .hl-note{font-size:12.5px;color:var(--mute);margin:6px 0 0}
 .hl-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:10px;margin-top:10px}
 .hl-card{background:var(--skye-8);border-radius:12px;padding:12px 14px 10px;font-variant-numeric:tabular-nums}
@@ -110,14 +106,6 @@ body.dark .hl-tip{background:var(--daisy);color:#1C2D5A}
 .hl-c em{font-style:normal;font-size:11.5px;font-weight:600;grid-column:1}
 .hl-c svg{grid-row:1/span 2;grid-column:2;width:56px;height:22px}
 @media (max-width:560px){.hl-card .big{font-size:22px}}
-/* ---- section rhythm: every top-level fold row has the same height, gap and divider ---- */
-body .mtd,body .hl{margin:0;padding:0;border-bottom:0}
-body .mtd>.fold,body .fold.big,body .days>.fold,body .periods>.fold{margin:0;padding:14px 0}
-body .periods,body .days,body .periods:has(> .fold[aria-expanded="false"]),body .days:has(> .fold[aria-expanded="false"]){margin-top:0}
-body .mtd>.fold+.fbody:not(.closed),body .fold.big+.fbody:not(.closed),body .days>.fold+.fbody:not(.closed),body .periods>.fold+.fbody:not(.closed){padding:6px 0 28px}
-body .mtd-tiles{margin-bottom:12px}
-body .sect#weekday header{margin-top:6px}
-@media (max-width:560px){body .mtd>.fold,body .fold.big,body .days>.fold,body .periods>.fold{font-size:10.5px;letter-spacing:.07em}}
 /* crisp controls: label beside its pills, small pills, tight panels */
 body .controls{padding:10px 12px 2px;margin:10px 0 14px;border-radius:10px}
 body .ctlrow{column-gap:22px;row-gap:0}body .ctlrow .ctl:last-child{margin-left:0}
@@ -127,9 +115,6 @@ body .ctl>.seg{flex:1 1 auto;min-width:0}
 body .seg{gap:4px}
 body .seg button,body .locctl .seg button{font-size:12.5px;padding:4px 10px;border-width:1px}
 body .locctl{margin:8px 0 0}body .locctl>.eyebrow{display:none}
-body #weekday header .eyebrow{margin-bottom:2px}
-body #weekday header h1{font-size:clamp(32px,6vw,42px);margin:0 0 2px}
-body #weekday header .compare{margin:0 0 4px}
 body .mtd-kpis{gap:8px;margin:0 0 6px}
 body .mtd-kpi{padding:7px 12px 8px;border-top-width:2px;border-radius:10px}
 body .mtd-kpi>span{font-size:10px;letter-spacing:.12em;margin-bottom:1px}body .mtd-kpi em span{display:inline;font-size:inherit;letter-spacing:0;text-transform:none}
@@ -139,15 +124,20 @@ body .mtd-kpi em{font-size:12px;margin-left:6px}
 '''
 
 HTML = r'''<section class="hl" id="health">
-  <p class="eyebrow fold big" id="hl-eyebrow" role="button" tabindex="0" aria-controls="hl-body" aria-expanded="true" data-open="1"></p>
-  <div id="hl-body" class="fbody">
-  <h2 class="hl-h" id="hl-head"></h2>
-  <p class="range" id="hl-sub"></p>
-  <p class="hl-q">Membership health</p>
-  <p class="hl-note" id="hl-mnote"></p>
-  <div class="hl-cards" id="hl-cards"></div>
-  <p class="eyebrow fold" role="button" tabindex="0" aria-controls="hl-score" aria-expanded="false" id="hl-ft">Store scorecard · floor revenue, visits, ticket, discounts, members by month</p>
+  <div class="ghead">
+    <p class="eyebrow" id="hl-eyebrow"></p>
+    <h2 class="hl-h" id="hl-head"></h2>
+    <p class="range" id="hl-sub"></p>
+  </div>
+  <div class="rows">
+  <p class="fold row" role="button" tabindex="0" aria-controls="hl-mem" aria-expanded="false" id="hl-mt" title="Members billed on the 1st of each month and new membership sales, store by store.">Membership</p>
+  <div id="hl-mem" class="fbody">
+    <p class="hl-note" id="hl-mnote"></p>
+    <div class="hl-cards" id="hl-cards"></div>
+  </div>
+  <p class="fold row" role="button" tabindex="0" aria-controls="hl-score" aria-expanded="false" id="hl-ft" title="Floor revenue per day, visits per day, average ticket, discounts and members for each store, this month against last.">Scorecard</p>
   <div id="hl-score" class="fbody">
+    <p class="hl-note" id="hl-best"></p>
     <div class="hl-wrap"><table class="hl-t" id="hl-table"></table></div>
     <p class="hl-note" id="hl-snote"></p>
   </div>
@@ -215,10 +205,12 @@ JS = r'''
   document.getElementById("hl-snote").textContent = `${mlab(CURK)} so far (1st–${thru.getDate()}) vs all of ${mlab(prevK)}; bars are ${mlab(M[0])}–${mlab(CURK)}, ${mlab(CURK)} in blue. Floor $/day = net revenue on days the store traded, leaving out the 1st's membership billing. Visits/day = tickets with a service. Avg ticket = services after service discounts, per service ticket (membership prepaids not taken off, or member visits would count as $0). Discounts: down is good. System floor and visits are sums; ticket and discounts are visit-weighted. Cooper City is left out until it opens.`;
   // ---------- headline ----------
   const best = rows.filter(r => r.v.floor.at(-1) != null && r.v.floor.at(-1) >= Math.max(...r.v.floor.slice(0, -1).filter(x => x != null))).map(r => r.s);
-  document.getElementById("hl-eyebrow").textContent = `Store health · ${mlab(M[0])}–${mlab(CURK)} ${thru.getFullYear()} · by month`;
-  document.getElementById("hl-head").textContent = shrinking.length ? `${(n => n.length > 1 ? n.slice(0, -1).join(", ") + " and " + n.at(-1) : n[0])(shrinking.map(c => c.s))} ${shrinking.length > 1 ? "are" : "is"} losing members` : "Membership bases are holding";
+  document.getElementById("hl-eyebrow").textContent = `Store health · ${mlab(M[0])}–${mlab(CURK)} ${thru.getFullYear()} · all scenters`;
+  const names = (n => n.length > 1 ? n.slice(0, -1).join(", ") + " and " + n.at(-1) : n[0] || "")(shrinking.map(c => c.s));
+  document.getElementById("hl-head").textContent = shrinking.length ? `${shrinking.length} of ${cards.length} stores ${shrinking.length > 1 ? "are" : "is"} losing members` : "Membership bases are holding";
   const sf = sys[CURK].floor, sp = sys[prevK].floor;
-  document.getElementById("hl-sub").innerHTML = `System floor revenue ${fmt(sf)}/day in ${mlab(CURK)} <span class="${sf >= sp ? "up" : "down"}">${sf >= sp ? "+" : ""}${pctc(sf, sp)}%</span> vs ${mlab(prevK)}${best.length ? ` · best month in this view for ${best.join(", ")}` : ""}`;
+  document.getElementById("hl-sub").innerHTML = `${names ? esc(names) + " · system" : "System"} floor revenue ${fmt(sf)}/day in ${mlab(CURK)}, <span class="${sf >= sp ? "up" : "down"}">${sf >= sp ? "+" : ""}${pctc(sf, sp)}%</span> vs ${mlab(prevK)}`;
+  document.getElementById("hl-best").textContent = best.length ? `Best floor revenue month in this view (${mlab(M[0])}–${mlab(CURK)}) for ${best.join(", ")}.` : "";
   // ---------- hover / tap readout for the month bars ----------
   const tip = document.createElement("div"); tip.className = "hl-tip"; tip.hidden = true; document.body.appendChild(tip);
   let on = null;

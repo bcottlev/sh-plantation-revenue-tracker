@@ -348,12 +348,6 @@ body.dark .tip b{color:#1C2D5A}
 .fresh .rf.spin svg{animation:rfspin .8s linear infinite}
 @keyframes rfspin{to{transform:rotate(360deg)}}
 @media (max-width:900px){.fresh{order:9;flex-basis:100%;margin-left:0;padding:4px 0 8px}.bar .fresh ~ .theme{margin-left:auto}}
-.mtd{margin:0 0 34px;padding-bottom:26px;border-bottom:2px solid var(--daisy)}
-.mtd h2.mtd-h{font-family:Barlow,"Trade Gothic",system-ui,sans-serif;font-weight:600;font-size:clamp(22px,4.2vw,30px);letter-spacing:-.01em;line-height:1.12;margin:0 0 4px;color:var(--shadow)}
-.mtd #mtd-eyebrow{font-size:11px;letter-spacing:.12em;color:var(--mute);margin:0 0 6px}
-.mtd #mtd-sub{font-size:13.5px;color:var(--ink-70);font-variant-numeric:tabular-nums}.mtd #mtd-sub b{color:var(--shadow)}
-body.dark .mtd #mtd-sub b{color:var(--ink)}
-body.dark .mtd h2.mtd-h{color:var(--ink)}
 .mtd .controls{margin:14px 0 14px}
 .mtd-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:4px 0 4px}
 .mtd-kpi{background:var(--skye-8);border-radius:12px;padding:12px 14px;border-top:3px solid var(--skye)}
@@ -371,7 +365,6 @@ body.dark .mtd-kpi b{color:var(--ink)}
 .mtd-tip{position:absolute;z-index:6;pointer-events:none;background:var(--white);color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:8px 10px;font-size:12.5px;line-height:1.4;box-shadow:0 4px 14px rgba(28,45,90,.18);white-space:nowrap}
 .mtd-tip b{display:block}.mtd-tip i{display:inline-block;width:10px;height:6px;border-radius:2px;margin-right:6px}.mtd-tip .s{color:var(--mute);font-size:11.5px}
 .mtd-note{font-size:12.5px;color:var(--mute);margin:6px 0 0}
-.mtd .fold{margin-top:16px}
 .mtd-t{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;margin-top:8px}
 .mtd-t th{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);text-align:right;padding:0 0 8px;border-bottom:1.5px solid var(--line);white-space:nowrap}
 .mtd-t th:first-child,.mtd-t td:first-child{text-align:left}
@@ -518,12 +511,45 @@ body.dark .mtd-t tr.grp td{border-top-color:#5A5955}body.dark .mtd-pre{backgroun
  .mtd-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
  .mtd-t td{font-size:13px}.mtd-t th{font-size:10px;letter-spacing:.08em}.mtd-t .mtd-bar{display:none}
 }
+/* ---- page layout, shared by the main page and the planner (Bryan, 12/29): three groups (month to date, store health, store detail).
+   Each group is a small label (topic · period · scope), a one-line answer and plain rows that open.
+   Only the labels are capitals. A row is just its name: what is inside goes in its hover text. ---- */
+body .mtd,body .hl,body .sect#weekday{margin:0 0 56px;padding:0;border:0}
+body .ghead{margin:0 0 14px}
+body .ghead>.eyebrow{font-size:11px;letter-spacing:.12em;color:var(--mute);margin:0 0 6px}
+body .ghead h2{font-family:Barlow,"Trade Gothic",system-ui,sans-serif;font-weight:600;font-size:clamp(19px,3.4vw,22px);letter-spacing:-.01em;line-height:1.15;margin:0 0 4px;color:var(--shadow)}
+body .mtd .ghead h2{font-size:clamp(22px,4.2vw,30px);line-height:1.12}
+body .ghead>.range{font-size:13.5px;font-weight:500;color:var(--ink-70);font-variant-numeric:tabular-nums;margin:0}
+body .ghead>.range b{color:var(--shadow);font-weight:700}
+body.dark .ghead h2,body.dark .ghead>.range b{color:var(--ink)}
+body .ghead .up{color:var(--great)}body .ghead .down{color:var(--bad)}
+body .rows{border-bottom:1px solid var(--line)}
+body .fold.row{display:flex;align-items:baseline;gap:10px;margin:0;padding:12px 2px;border:0;border-top:1px solid var(--line);border-radius:0;font-size:15px;font-weight:600;letter-spacing:0;text-transform:none;line-height:1.3;color:var(--shadow)}
+body.dark .fold.row{color:var(--ink)}
+body .fold.row:hover{color:var(--skye)}
+body .fold.row::before{align-self:center;border-left-width:6px;border-top-width:4px;border-bottom-width:4px;opacity:.45}
+body .fold.row::after,body .fold.sub::after{content:none}
+body .fold.row+.fbody:not(.closed){padding:2px 0 26px}
+body .fold.sub{margin:12px 0 0;padding:6px 0;border:0;font-size:13px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--ink-70)}
+/* the charts inside a store tile open the same quiet way */
+body .tile .tf{font-size:13px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--ink-70);margin:12px 0 0;padding:10px 0 2px;border-bottom:0;border-top:1px solid var(--line)}
+body .tile .tf:hover{color:var(--skye)}
+body .tile .tf::before{border-left-width:6px;border-top-width:4px;border-bottom-width:4px;opacity:.45}
+body .tile .tf::after,body .tile .tf[aria-expanded]::after{content:none}
+body .tile .body>.tf:first-child{border-top:0;margin-top:0;padding-top:8px}
+body .days,body .periods,body .sect#weekday .days,body .sect#weekday .periods{margin:0}
+body .mtd-tiles{margin:10px 0 0}
+body #wkbody>.range{margin:8px 0 0}
+body #otable{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media (max-width:640px){body .fold.row{padding:13px 2px}body .mtd,body .hl,body .sect#weekday{margin-bottom:44px}}
+/* store picker in the store detail heading: the store name with a caret; the real select lies over it, invisible */
+body .pick{position:relative;display:inline-flex;align-items:center;gap:9px;cursor:pointer;border-radius:6px}
+body .pick::after{content:"";border-left:5px solid transparent;border-right:5px solid transparent;border-top:6px solid currentColor;opacity:.45;margin-top:3px}
+body .pick:hover{color:var(--skye)}
+body .pick select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px;border:0;margin:0}
+body .pick:has(select:focus-visible){outline:2px solid var(--skye);outline-offset:3px}
+body #locctl{display:none}
 /* ---- store health ---- */
-.hl{margin:0 0 34px;padding-bottom:26px;border-bottom:2px solid var(--daisy)}
-body.dark .hl{border-bottom-color:var(--line)}
-.hl h2.hl-h{font-family:Fraunces,"Cooper Light",Georgia,serif;font-weight:300;font-variation-settings:"SOFT" 100,"opsz" 96;font-size:clamp(26px,5.4vw,38px);line-height:1.08;margin:0 0 6px;color:var(--shadow)}
-body.dark .hl h2.hl-h{color:var(--ink)}
-.hl-q{font-weight:700;font-size:15px;color:var(--shadow);margin:20px 0 4px}body.dark .hl-q{color:var(--ink)}
 .hl-note{font-size:12.5px;color:var(--mute);margin:6px 0 0}
 .hl-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:10px;margin-top:10px}
 .hl-card{background:var(--skye-8);border-radius:12px;padding:12px 14px 10px;font-variant-numeric:tabular-nums}
@@ -554,14 +580,6 @@ body.dark .hl-tip{background:var(--daisy);color:#1C2D5A}
 .hl-c em{font-style:normal;font-size:11.5px;font-weight:600;grid-column:1}
 .hl-c svg{grid-row:1/span 2;grid-column:2;width:56px;height:22px}
 @media (max-width:560px){.hl-card .big{font-size:22px}}
-/* ---- section rhythm: every top-level fold row has the same height, gap and divider ---- */
-body .mtd,body .hl{margin:0;padding:0;border-bottom:0}
-body .mtd>.fold,body .fold.big,body .days>.fold,body .periods>.fold{margin:0;padding:14px 0}
-body .periods,body .days,body .periods:has(> .fold[aria-expanded="false"]),body .days:has(> .fold[aria-expanded="false"]){margin-top:0}
-body .mtd>.fold+.fbody:not(.closed),body .fold.big+.fbody:not(.closed),body .days>.fold+.fbody:not(.closed),body .periods>.fold+.fbody:not(.closed){padding:6px 0 28px}
-body .mtd-tiles{margin-bottom:12px}
-body .sect#weekday header{margin-top:6px}
-@media (max-width:560px){body .mtd>.fold,body .fold.big,body .days>.fold,body .periods>.fold{font-size:10.5px;letter-spacing:.07em}}
 /* crisp controls: label beside its pills, small pills, tight panels */
 body .controls{padding:10px 12px 2px;margin:10px 0 14px;border-radius:10px}
 body .ctlrow{column-gap:22px;row-gap:0}body .ctlrow .ctl:last-child{margin-left:0}
@@ -571,9 +589,6 @@ body .ctl>.seg{flex:1 1 auto;min-width:0}
 body .seg{gap:4px}
 body .seg button,body .locctl .seg button{font-size:12.5px;padding:4px 10px;border-width:1px}
 body .locctl{margin:8px 0 0}body .locctl>.eyebrow{display:none}
-body #weekday header .eyebrow{margin-bottom:2px}
-body #weekday header h1{font-size:clamp(32px,6vw,42px);margin:0 0 2px}
-body #weekday header .compare{margin:0 0 4px}
 body .mtd-kpis{gap:8px;margin:0 0 6px}
 body .mtd-kpi{padding:7px 12px 8px;border-top-width:2px;border-radius:10px}
 body .mtd-kpi>span{font-size:10px;letter-spacing:.12em;margin-bottom:1px}body .mtd-kpi em span{display:inline;font-size:inherit;letter-spacing:0;text-transform:none}
@@ -596,14 +611,17 @@ body .mtd-kpi em{font-size:12px;margin-left:6px}
 </div>
 
 <section class="mtd" id="mtd">
-  <p class="eyebrow" id="mtd-eyebrow"></p>
-  <h2 class="mtd-h" id="mtd-head"></h2>
-  <p class="range" id="mtd-sub"></p>
-  <p class="eyebrow fold" role="button" tabindex="0" aria-controls="mtd-ovb" aria-expanded="true" data-open="1" id="mtd-ovt">MTD by store</p>
+  <div class="ghead">
+    <p class="eyebrow" id="mtd-eyebrow"></p>
+    <h2 class="mtd-h" id="mtd-head"></h2>
+    <p class="range" id="mtd-sub"></p>
+  </div>
+  <div class="rows">
+  <p class="fold row" role="button" tabindex="0" aria-controls="mtd-ovb" aria-expanded="true" data-open="1" id="mtd-ovt" title="Every store's month to date against the last three months, its projected month end against target, and its daily pace.">By store</p>
   <div id="mtd-ovb" class="fbody"><div class="ov" id="mtd-ov"></div></div>
-  <p class="eyebrow fold" role="button" tabindex="0" aria-controls="mtd-tlb" aria-expanded="true" data-open="1" id="mtd-tlt">Store pace and daily targets</p>
+  <p class="fold row" role="button" tabindex="0" aria-controls="mtd-tlb" aria-expanded="false" id="mtd-tlt" title="One tile per store: where it stands against the pace it needs, and the revenue needed each remaining day to reach the target. Open a tile for the detail.">Pace and daily targets</p>
   <div id="mtd-tlb" class="fbody"><div class="mtd-tiles" id="mtd-tiles"></div></div>
-  <p class="eyebrow fold" role="button" tabindex="0" aria-controls="mtd-trends" aria-expanded="false" id="mtd-ft"></p>
+  <p class="fold row" role="button" tabindex="0" aria-controls="mtd-trends" aria-expanded="false" id="mtd-ft" title="This month against earlier months, day by day, for the whole system or one store.">Trend vs earlier months</p>
   <div id="mtd-trends" class="fbody">
     <div class="controls">
       <div class="ctlrow">
@@ -623,18 +641,24 @@ body .mtd-kpi em{font-size:12px;margin-left:6px}
       <p class="mtd-note">Hover or tap either chart for that day.</p>
     </div>
   </div>
+  </div>
 </section>
 
 <section class="hl" id="health">
-  <p class="eyebrow fold big" id="hl-eyebrow" role="button" tabindex="0" aria-controls="hl-body" aria-expanded="true" data-open="1"></p>
-  <div id="hl-body" class="fbody">
-  <h2 class="hl-h" id="hl-head"></h2>
-  <p class="range" id="hl-sub"></p>
-  <p class="hl-q">Membership health</p>
-  <p class="hl-note" id="hl-mnote"></p>
-  <div class="hl-cards" id="hl-cards"></div>
-  <p class="eyebrow fold" role="button" tabindex="0" aria-controls="hl-score" aria-expanded="false" id="hl-ft">Store scorecard · floor revenue, visits, ticket, discounts, members by month</p>
+  <div class="ghead">
+    <p class="eyebrow" id="hl-eyebrow"></p>
+    <h2 class="hl-h" id="hl-head"></h2>
+    <p class="range" id="hl-sub"></p>
+  </div>
+  <div class="rows">
+  <p class="fold row" role="button" tabindex="0" aria-controls="hl-mem" aria-expanded="false" id="hl-mt" title="Members billed on the 1st of each month and new membership sales, store by store.">Membership</p>
+  <div id="hl-mem" class="fbody">
+    <p class="hl-note" id="hl-mnote"></p>
+    <div class="hl-cards" id="hl-cards"></div>
+  </div>
+  <p class="fold row" role="button" tabindex="0" aria-controls="hl-score" aria-expanded="false" id="hl-ft" title="Floor revenue per day, visits per day, average ticket, discounts and members for each store, this month against last.">Scorecard</p>
   <div id="hl-score" class="fbody">
+    <p class="hl-note" id="hl-best"></p>
     <div class="hl-wrap"><table class="hl-t" id="hl-table"></table></div>
     <p class="hl-note" id="hl-snote"></p>
   </div>
@@ -642,19 +666,21 @@ body .mtd-kpi em{font-size:12px;margin-left:6px}
 </section>
 
 <div class="sect" id="weekday">
-<p class="eyebrow fold big" role="button" tabindex="0" aria-controls="wkbody" aria-expanded="true" data-open="1" id="wktitle">Weekday analysis</p>
-<div id="wkbody" class="fbody">
-<header>
-  <p class="eyebrow" id="latestline"></p>
-  <h1 id="latestval"></h1>
-  <p class="compare" id="compareline"></p>
-  <p class="range" id="rangeline"></p>
-</header>
+<div class="ghead">
+  <p class="eyebrow" id="wkeyebrow">Store detail · one scenter</p>
+  <h2><label class="pick"><span id="locname"></span><select id="locsel" aria-label="Scenter"></select></label></h2>
+  <p class="range">Latest: <span id="latestline"></span> <b id="latestval"></b><span id="compareline"></span></p>
+</div>
 
 <div class="ctl locctl" id="locctl">
   <p class="eyebrow">Location</p>
   <div class="seg" id="locseg" role="group" aria-label="Location"></div>
 </div>
+
+<div class="rows">
+<p class="fold row" id="wktitle" role="button" tabindex="0" aria-controls="wkbody" aria-expanded="false" title="Each day in the period as a dot, by weekday, with the average and the range. The Last, Measure and Month settings here also set the period for the outreach rows.">Weekday pattern</p>
+<div id="wkbody" class="fbody">
+<p class="range" id="rangeline"></p>
 
 <div class="controls">
   <div class="ctlrow ctlpack">
@@ -685,7 +711,6 @@ body .mtd-kpi em{font-size:12px;margin-left:6px}
   </div>
 </div>
 
-<div class="tip" id="tip" role="tooltip"></div>
 <div class="chart">
   <div class="colhead"><span></span><span></span><span>Average</span><span>High</span></div>
   <div id="rows"></div>
@@ -705,49 +730,45 @@ body .mtd-kpi em{font-size:12px;margin-left:6px}
     <span id="nline"></span>
   </div>
 </div>
+<p class="fold sub" role="button" tabindex="0" aria-controls="days" aria-expanded="false" title="Days, average, median, high, low and latest for each weekday. The latest day's weekday is first, then the week ahead.">Weekday table</p>
+<div id="days" class="fbody"></div>
 </div>
+
+<div class="periods">
+  <p class="fold row" id="ptitle-weeks" role="button" tabindex="0" aria-controls="periods-weeks" aria-expanded="false" title="Every week on record for this store, Monday to Sunday: days open, average per day, change from the week before, high and low.">Week by week</p>
+  <div id="periods-weeks" class="fbody"></div>
+</div>
+<div class="periods">
+  <p class="fold row" id="ptitle-months" role="button" tabindex="0" aria-controls="periods-months" aria-expanded="false">Month by month</p>
+  <div id="periods-months" class="fbody"></div>
 </div>
 
 <div class="periods" id="outreach">
-  <p class="eyebrow fold big" id="otitle" role="button" tabindex="0" aria-controls="obody" aria-expanded="true" data-open="1"></p>
+  <p class="fold row" id="otitle" role="button" tabindex="0" aria-controls="obody" aria-expanded="false" title="Calls, texts and emails per day from the end-of-shift reports, by person and by role (VWC remote, MA in-store), for the period picked under Weekday pattern.">Outreach</p>
   <div id="obody" class="fbody">
   <div class="chart ochart">
     <div id="obars"></div>
     <div class="legend" id="olegend"></div>
   </div>
-  <p class="eyebrow fold sub" role="button" tabindex="0" aria-controls="otable" aria-expanded="false">Per-person table</p>
+  <p class="fold sub" role="button" tabindex="0" aria-controls="otable" aria-expanded="false">Per-person table</p>
   <div id="otable" class="fbody"></div>
-  </div>
-  <p class="eyebrow fold big" id="stitle" role="button" tabindex="0" aria-controls="sbody" aria-expanded="true" data-open="1"></p>
-  <div id="sbody" class="fbody">
   <div class="chart ochart">
     <div id="sbars"></div>
     <div class="legend" id="slegend"></div>
   </div>
-  <p class="eyebrow fold sub" role="button" tabindex="0" aria-controls="stable" aria-expanded="false">Role table</p>
+  <p class="fold sub" role="button" tabindex="0" aria-controls="stable" aria-expanded="false">Role table</p>
   <div id="stable" class="fbody"></div>
   </div>
 </div>
 
-<div class="days">
-  <p class="eyebrow fold" role="button" tabindex="0" aria-controls="days" aria-expanded="false">By day · latest first, then the week ahead</p>
-  <div id="days" class="fbody"></div>
-</div>
-
-<div class="periods">
-  <p class="eyebrow fold" id="ptitle-weeks" role="button" tabindex="0" aria-controls="periods-weeks" aria-expanded="false"></p>
-  <div id="periods-weeks" class="fbody"></div>
-</div>
-<div class="periods">
-  <p class="eyebrow fold" id="ptitle-months" role="button" tabindex="0" aria-controls="periods-months" aria-expanded="false"></p>
-  <div id="periods-months" class="fbody"></div>
-</div>
-
 <div class="periods" id="portfolio">
-  <p class="eyebrow fold" role="button" tabindex="0" aria-controls="portfolio-table" aria-expanded="false">All locations · last 30 days · avg per weekday, with high</p>
+  <p class="fold row" role="button" tabindex="0" aria-controls="portfolio-table" aria-expanded="false" title="Every store's average and best day for each weekday, with this store's row shaded. Always the last 30 days, whatever period is picked above.">Compared with other stores</p>
   <div id="portfolio-table" class="fbody"></div>
 </div>
+</div>
+</div>
 
+<div class="tip" id="tip" role="tooltip"></div>
 
 </div>
 
@@ -847,7 +868,6 @@ function renderPeriods(periodStyle){
   }
   // change vs the previous (older) period for chronological styles
   const cls = v => v < BAD ? " bad" : v >= GREAT ? " great" : "";
-  document.getElementById("ptitle-" + periodStyle).textContent = title;
   document.getElementById("periods-" + periodStyle).innerHTML = `<table class="ptable"><thead><tr><th>Period</th><th>Days</th><th>Avg/day</th><th>Change</th><th>High</th><th class="lo">Low</th></tr></thead><tbody>` +
     groups.map((g,i) => {
       const prev = groups[i+1];
@@ -879,7 +899,7 @@ function renderPortfolio(){
     return `<tr class="${l === loc ? "cur" : ""}"><td class="name">${l}<span class="sub">${win.length} days</span></td>${cells}</tr>`;
   }).join("");
   document.getElementById("portfolio-table").innerHTML =
-    `<table class="ptable"><thead><tr><th>Location</th>${WD.map(w => `<th>${w.slice(0,3)}</th>`).join("")}</tr></thead><tbody>${rowsHtml}</tbody></table>`;
+    `<table class="ptable"><thead><tr><th>Last 30 days</th>${WD.map(w => `<th>${w.slice(0,3)}</th>`).join("")}</tr></thead><tbody>${rowsHtml}</tbody></table>`;
 }
 
 
@@ -887,7 +907,7 @@ function renderPortfolio(){
 const OCOLORS = ["#33A3DC","#FFE73F","#2E8B57","#C9503A","#8B5CF6","#F59E0B","#0EA5A4","#EC4899"];
 let OUTREACH_PEOPLE = {}, SPLIT_BY_DAY = {}, OUTREACH_DAYS = {};
 let OSORT = {k:"o", dir:"desc"};
-// ---- collapsible sections: tables start closed; the choice is remembered per browser ----
+// ---- collapsible rows: all start closed except data-open="1"; the choice is remembered per browser ----
 (function(){
   const key = id => "dow.fold." + id;
   const folds = [...document.querySelectorAll(".fold[aria-controls]")];
@@ -926,7 +946,6 @@ function renderOutreach(){
   const color = {}; names.forEach((n,i) => color[n] = OCOLORS[i % OCOLORS.length]);
   const dayTot = perDay.map(x => Object.values(x.st).reduce((a,v) => a + (v.o||0), 0));
   const max = Math.max(1, ...dayTot);
-  document.getElementById("otitle").textContent = `Outreach · ${windowLabel()} · calls, texts and emails`;
   document.getElementById("obars").innerHTML = `<div class="obars-wrap"><div class="obars">` + perDay.map((x, i) => {
     const segs = names.filter(n => x.st[n] && x.st[n].o).map(n => `<span class="seg" data-p="${n}" data-day="${x.d}" style="height:${x.st[n].o / max * 100}%;background:${color[n]}"></span>`).join("");
     const dt = toDate(x.d), wk = dt.getDay() === 0 || dt.getDay() === 6;
@@ -940,7 +959,6 @@ function renderOutreach(){
   SPLIT_BY_DAY = Object.fromEntries(split.map(x => [x.d, x]));
   const SC = {MA:"#1C2D5A", VWC:"#33A3DC"};
   const RL = {VWC:"VWC (remote)", MA:"MA (in-store)"};
-  document.getElementById("stitle").textContent = `Outreach by role · ${windowLabel()} · VWC vs MA`;
   const smax = Math.max(1, ...split.map(x => Math.max(x.MA.o, x.VWC.o)));   // one scale for both tracks
   const track = (r, last) => {
     const vals = split.map(x => x[r].o), rpk = Math.max(0, ...vals), rmax = smax, rtot = vals.reduce((a,b)=>a+b,0), rdays = vals.filter(Boolean).length;
@@ -995,10 +1013,11 @@ function render(){
   if (!rows.length) {
     ["rows","days","periods-weeks","periods-months","otable","stable","obars","sbars","olegend","slegend"].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = ""; });
     const empty = !DATA.length;
-    document.getElementById("latestline").textContent = empty ? `${loc} · no data yet` : "Latest";
-    document.getElementById("latestval").textContent = empty ? "—" : "";
-    document.getElementById("compareline").textContent = empty ? "Add a MyTime revenue export for this scenter to light it up." : "";
-    document.getElementById("rangeline").textContent = empty ? "" : "No trading days in this window.";
+    document.getElementById("latestline").textContent = empty ? "no data yet." : "no trading days in this window.";
+    document.getElementById("latestval").textContent = "";
+    document.getElementById("compareline").textContent = empty ? " Add a MyTime revenue export for this scenter to light it up." : "";
+    document.getElementById("wkeyebrow").textContent = "Store detail · one scenter";
+    document.getElementById("rangeline").textContent = "";
     document.getElementById("outreach").style.display = "none"; document.getElementById("nline").textContent = "";
     renderPortfolio();
     return;
@@ -1026,13 +1045,14 @@ function render(){
   // Latest always means the most recent day in the data, whether or not it is in this view
   const newest = DATA[DATA.length-1];
   const latest = rows.find(r => r.d === newest[0]) || null;
-  document.getElementById("latestline").textContent = `Latest · ${WD[newest[1]]}, ${pretty(newest[0])}`;
+  document.getElementById("latestline").textContent = `${WD[newest[1]]}, ${pretty(newest[0])}`;
+  document.getElementById("wkeyebrow").textContent = `Store detail · ${wl} · one scenter`;
   document.getElementById("latestval").textContent = money(latest ? latest[met] : newest[2]);
   const cmp = document.getElementById("compareline");
   const wdStat = latest ? S[latest.w] : null;
   if (latest && wdStat && wdStat.n > 1) {
     const d = (latest[met] - wdStat.avg) / Math.max(wdStat.avg,1) * 100;
-    cmp.textContent = `${WD[latest.w]} average ${money(wdStat.avg)} · ${d >= 0 ? "+" : "−"}${Math.round(Math.abs(d))}%${latest[met] >= wdStat.hi ? " · new high" : ""}`;
+    cmp.innerHTML = ` · ${WD[latest.w]} average ${money(wdStat.avg)} · <span class="${d >= 0 ? "up" : "down"}">${d >= 0 ? "+" : "−"}${Math.round(Math.abs(d))}%</span>${latest[met] >= wdStat.hi ? " · new high" : ""}`;
   } else {
     cmp.textContent = "";
   }
@@ -1113,9 +1133,13 @@ function render(){
     const b = e.target.closest("button"); if (!b) return;
     loc = b.dataset.loc; DATA = DATA_BY_LOC[loc]; DESK = DESK_BY_LOC[loc] || {}; MGR = MGR_BY_LOC[loc] || {};
     [...seg.children].forEach(x => x.setAttribute("aria-pressed", x === b));
-        document.getElementById("wktitle").textContent = "Weekday analysis · " + loc;
-        buildMonths(); render();
+    sel.value = loc; nm.textContent = loc;
+    buildMonths(); render();
   });
+  const sel = document.getElementById("locsel"), nm = document.getElementById("locname");
+  sel.innerHTML = LOCS.map(l => `<option${l === loc ? " selected" : ""}>${l}</option>`).join("");
+  nm.textContent = loc;
+  sel.addEventListener("change", () => { const b = seg.querySelector(`button[data-loc="${sel.value}"]`); if (b) b.click(); });
 })();
 
 /* build month buttons from the data */
@@ -1251,7 +1275,6 @@ render();
   sw.addEventListener("click", () => apply(!document.body.classList.contains("dark")));
 })();
 </script>
-<script>(function(){const t=document.getElementById("wktitle"),b=document.querySelector("#locseg button[aria-pressed=\"true\"]");if(t&&b)t.textContent="Weekday analysis · "+b.dataset.loc;})();</script>
 
 <script>
 /* ---- month to date section: built from DATA_BY_LOC on this page ---- */
@@ -1500,7 +1523,7 @@ render();
       <tbody>${R.map(row).join("")}${grp.map(row).join("")}</tbody></table>`;
   }
   (function(){ const el = document.getElementById("mtd-ov");
-    const go = s => { const t = document.querySelector(`#mtd-tiles .tile[data-s="${s}"]`); if (!t) return; if (!t.classList.contains("open")) t.querySelector(".th").click(); t.scrollIntoView({behavior: "smooth", block: "start"}); };
+    const go = s => { const t = document.querySelector(`#mtd-tiles .tile[data-s="${s}"]`); if (!t) return; const tl = document.getElementById("mtd-tlt"); if (tl && tl.getAttribute("aria-expanded") !== "true") tl.click(); if (!t.classList.contains("open")) t.querySelector(".th").click(); t.scrollIntoView({behavior: "smooth", block: "start"}); };
     el.addEventListener("click", e => { const k = e.target.closest("[data-k]"), r = e.target.closest("tr[data-s]");
       if (k) { const n = k.dataset.k; ov.d = ov.k === n ? -ov.d : n === "s" ? 1 : -1; ov.k = n; overview(); el.querySelector(`[data-k="${n}"]`).focus(); }
       else if (r) go(r.dataset.s); });
@@ -1554,7 +1577,6 @@ render();
     const cp = e.target.closest("[data-copy]"); if (cp) { const s = cp.dataset.copy, out = document.querySelector(`[data-out="${s}"]`), pre = document.querySelector(`[data-pre="${s}"]`);
       try { await navigator.clipboard.writeText(TXT[s]); out.textContent = "Copied. Review it before you send it."; pre.hidden = true; }
       catch (er) { pre.textContent = TXT[s]; pre.hidden = false; out.textContent = "Copy didn't work here; select the text below."; } return; }
-    const op = e.target.closest("[data-open]"); if (op) { const b = document.querySelector(`#locseg button[data-loc="${op.dataset.open}"]`); if (b) b.click(); const wt = document.getElementById("wktitle"); if (wt && wt.getAttribute("aria-expanded") !== "true") wt.click(); const h = wt || document.getElementById("latestline"); if (h) h.scrollIntoView({behavior:"smooth", block:"start"}); }
   });
   function render(){
     seg("mtd-meas", Object.entries(MEAS), "m"); seg("mtd-cmp", CMPS.map(m => [m, MN[m-1]]), "c");
@@ -1566,7 +1588,6 @@ render();
     document.getElementById("mtd-ta").textContent = `${st.sel} · ahead or behind ${MN[st.c-1]}, month to date`;
     document.getElementById("mtd-tb").textContent = `${st.sel} · each day, ${MN[CUR-1]} vs ${MN[st.c-1]}`;
     document.getElementById("mtd-lcur").textContent = MN[CUR-1]; document.getElementById("mtd-lcmp").textContent = MN[st.c-1];
-    document.getElementById("mtd-ft").textContent = `Trends · ${MEAS[st.m].toLowerCase()}, ${MN[CUR-1]} vs earlier months, day by day`;
     prep(); drawA(); drawB();
   }
   // data freshness in the top bar: a clear "Data through" badge and a refresh button
@@ -1647,10 +1668,12 @@ render();
   document.getElementById("hl-snote").textContent = `${mlab(CURK)} so far (1st–${thru.getDate()}) vs all of ${mlab(prevK)}; bars are ${mlab(M[0])}–${mlab(CURK)}, ${mlab(CURK)} in blue. Floor $/day = net revenue on days the store traded, leaving out the 1st's membership billing. Visits/day = tickets with a service. Avg ticket = services after service discounts, per service ticket (membership prepaids not taken off, or member visits would count as $0). Discounts: down is good. System floor and visits are sums; ticket and discounts are visit-weighted. Cooper City is left out until it opens.`;
   // ---------- headline ----------
   const best = rows.filter(r => r.v.floor.at(-1) != null && r.v.floor.at(-1) >= Math.max(...r.v.floor.slice(0, -1).filter(x => x != null))).map(r => r.s);
-  document.getElementById("hl-eyebrow").textContent = `Store health · ${mlab(M[0])}–${mlab(CURK)} ${thru.getFullYear()} · by month`;
-  document.getElementById("hl-head").textContent = shrinking.length ? `${(n => n.length > 1 ? n.slice(0, -1).join(", ") + " and " + n.at(-1) : n[0])(shrinking.map(c => c.s))} ${shrinking.length > 1 ? "are" : "is"} losing members` : "Membership bases are holding";
+  document.getElementById("hl-eyebrow").textContent = `Store health · ${mlab(M[0])}–${mlab(CURK)} ${thru.getFullYear()} · all scenters`;
+  const names = (n => n.length > 1 ? n.slice(0, -1).join(", ") + " and " + n.at(-1) : n[0] || "")(shrinking.map(c => c.s));
+  document.getElementById("hl-head").textContent = shrinking.length ? `${shrinking.length} of ${cards.length} stores ${shrinking.length > 1 ? "are" : "is"} losing members` : "Membership bases are holding";
   const sf = sys[CURK].floor, sp = sys[prevK].floor;
-  document.getElementById("hl-sub").innerHTML = `System floor revenue ${fmt(sf)}/day in ${mlab(CURK)} <span class="${sf >= sp ? "up" : "down"}">${sf >= sp ? "+" : ""}${pctc(sf, sp)}%</span> vs ${mlab(prevK)}${best.length ? ` · best month in this view for ${best.join(", ")}` : ""}`;
+  document.getElementById("hl-sub").innerHTML = `${names ? esc(names) + " · system" : "System"} floor revenue ${fmt(sf)}/day in ${mlab(CURK)}, <span class="${sf >= sp ? "up" : "down"}">${sf >= sp ? "+" : ""}${pctc(sf, sp)}%</span> vs ${mlab(prevK)}`;
+  document.getElementById("hl-best").textContent = best.length ? `Best floor revenue month in this view (${mlab(M[0])}–${mlab(CURK)}) for ${best.join(", ")}.` : "";
   // ---------- hover / tap readout for the month bars ----------
   const tip = document.createElement("div"); tip.className = "hl-tip"; tip.hidden = true; document.body.appendChild(tip);
   let on = null;

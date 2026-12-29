@@ -58,7 +58,7 @@ Keep it short. Cover:
 
 | Path | What it is |
 |---|---|
-| `day-of-week/index.html` | Main page. The top section is month to date: store tiles, then a Trends fold. The bottom is the weekday analysis (time window, single month, measure, dot chart, by-day/week/month folds). |
+| `day-of-week/index.html` | Main page, in three groups: Month to date (all scenters), Store health (all scenters), Store detail (one scenter, picked in its heading). See "Day-of-week page internals". |
 | `<month>/index.html` | Plantation month pace tracker (`const dailyRevenue = {...}`, `const targetTotal`). |
 | `stores/<slug>/<month>/index.html` | The same tracker for PBG East, PBG Northlake and Cooper City. |
 | `planner/index.html` | Standalone copy of the month-to-date section. It is also the claude.ai artifact "November MTD Planner"; Bryan updates that one in claude.ai. |
@@ -67,9 +67,15 @@ Keep it short. Cover:
 
 ### Day-of-week page internals
 
-- **Order:** MTD section (tiles, one column always), Store health, then `<div class="sect" id="weekday">` (the weekday analysis, collapsible), Outreach, Outreach by role, then the By day / By week / All locations folds. Both section builders insert before the next block's anchor, so the order holds on re-runs.
-- **Top bar** always says "Scenthound SFL"; the weekday title shows the selected store.
-- **Folds:** `.fold[aria-controls]` toggles its body and remembers the choice per browser. Big sections use `data-open="1"` to start open until the viewer closes them. Store health, weekday analysis, Outreach and Outreach by role are big folds.
+- **Layout (Bryan, 12/29: "organize it from first principles", after the page of ten equal fold rows felt busy).** Three groups, each a small caps label (topic · period · scope), a one-line answer, a detail line, then plain rows that open:
+  1. **Month to date · all scenters** (`<section class="mtd" id="mtd">`): headline "N of 9 stores on pace to hit target". Rows: By store (open by default) · Pace and daily targets (the tiles) · Trend vs earlier months.
+  2. **Store health · all scenters** (`<section class="hl" id="health">`): headline "N of 9 stores are losing members", the store names in the detail line. Rows: Membership · Scorecard.
+  3. **Store detail · one scenter** (`<div class="sect" id="weekday">`, hand-kept in the page): the heading is the store picker (`#locsel`, a select laid over the store name; it clicks the hidden `#locseg` buttons, which the rest of the script still uses). Detail line = latest day vs that weekday's average. Rows: Weekday pattern (period controls, dot chart, "Weekday table" sub-fold) · Week by week · Outreach (by person and by role in one row, each with its table sub-fold; hidden for stores with no outreach data) · Compared with other stores (always the last 30 days).
+  - Both section builders insert before the next block's anchor, so the order holds on re-runs.
+- **Keep it quiet:** only group labels are capitals. A row is just its name, with no "show/hide" word and no description beside it; what is inside goes in the row's hover `title`. One row per question: a chart and its table share a row. Don't add rows without asking where they belong.
+- **Shared layout CSS** (`.ghead`, `.rows`, `.fold.row`, `.fold.sub`, `.pick`) is the last block of the MTD CSS in `tools/add_mtd_section.py`, so the planner gets it too. The lower part of the page relies on it.
+- **Top bar** always says "Scenthound SFL", with the data date and Refresh small and gray at the right.
+- **Folds:** `.fold[aria-controls]` toggles its body and remembers the choice per browser (`dow.fold.<body id>`). `data-open="1"` starts a row open until the viewer closes it. Body ids were kept through the 12/29 reorganization so saved choices carry over.
 - **No footer notes:** Bryan removed the billing-day and source notes, and the long explanation under the tiles; don't add them back. Explanations go in hover titles.
 - **Class names:** the outreach chart uses `.wk` for weekend bars. Tile classes are `.tw*`; don't reuse short names that the base page already styles.
 
@@ -77,7 +83,7 @@ Keep it short. Cover:
 
 The month-to-date section (CSS, HTML and JS) lives entirely in **`tools/add_mtd_section.py`**. Edit it there and re-run `python3 tools/add_mtd_section.py day-of-week/index.html`; it is idempotent. Then run `tools/add_health_section.py day-of-week/index.html` (the MTD step strips the store health styles) and `tools/build_planner.py`, or just run `tools/refresh_pages.py`, which does all three. Never edit the section directly in the HTML, because the next refresh overwrites it.
 
-- **Overview table** ("MTD by store" fold, open by default, first thing in the section, `overview()`; Bryan designed it 12/19): Month to date (net, vs the chosen month) | Month end (projected, % of target, as two columns; Bryan, 12/25) | Daily (MTD pace, vs the chosen month, increase needed). Highest month-to-date revenue first (Bryan, 12/19), then Broward+, Palm Beach County and Total system last. Keep his column names; avoid the word "normal".
+- **Overview table** ("By store" row, open by default, first row of the group, `overview()`; Bryan designed it 12/19): Month to date (net, vs the chosen month) | Month end (projected, % of target, as two columns; Bryan, 12/25) | Daily (MTD pace, vs the chosen month, increase needed). Highest month-to-date revenue first (Bryan, 12/19), then Broward+, Palm Beach County and Total system last. Keep his column names; avoid the word "normal".
   - Daily figures leave out membership billing days. "vs Nov" compares with the same weekdays in all of November. Increase needed = projected shortfall / open days left.
   - Projected = `model().mid`: net so far + each remaining day at its 6-week weekday average times `paceR`, closed days zero, holiday eves as Saturdays. Same number as the tiles' gap at pace and the system line.
   - `OPENED` shows "new" for months before a store opened. Month to date has a "vs" column for each of the last three months (no month switch), each showing % with the dollar difference beside it (Bryan, 12/21; under it on phones, where the table scrolls sideways). The Daily "vs" column compares with last month. Click a header to sort, a store to open its tile.
@@ -87,11 +93,10 @@ The month-to-date section (CSS, HTML and JS) lives entirely in **`tools/add_mtd_
     - The latest day vs the same day a week earlier.
     - A progress bar of month to date / target. Its tick is the weighted expected-to-date: the store's own weekday normals plus the 1st's membership billing.
   - Expanded tile:
-    - This week vs the same weekday 1, 2 and 3 weeks back, in its own show/hide fold (`.tf`, key `w<store>`); a dashed outline marks a day that fell in last month.
+    - This week vs the same weekday 1, 2 and 3 weeks back, under its own heading that opens and closes (`.tf`, key `w<store>`); a dashed outline marks a day that fell in last month.
     - Matching-days total and data warnings.
-    - Two charts for that store vs last month (`TC`): ahead or behind month to date, and each day (days to come show a Daisy bar: the daily target needed to hit the month target, the same `x.tgt` the Slack copy uses). Each has its own show/hide heading (`.tf`, open by default, remembered in localStorage `dow.tf`). They replaced the "Rest of" daily target cards (Bryan, 12/28).
-    - "Copy for Slack" (still the daily targets), which only copies; Bryan reviews before sending.
-    - "Weekday analysis ↓", which switches the lower view to that store.
+    - Two charts for that store vs last month (`TC`): ahead or behind month to date, and each day (days to come show a Daisy bar: the daily target needed to hit the month target, the same `x.tgt` the Slack copy uses). Each has its own heading that opens and closes (`.tf`, open by default, remembered in localStorage `dow.tf`). They replaced the "Rest of" daily target cards (Bryan, 12/28).
+    - No buttons: Bryan had "Copy for Slack" and "Weekday analysis ↓" removed on 12/28.
 - **Model** (`wstats`, `model`):
   - Each store's last 42 days give per-weekday mean, p25 and p75. Billing days and the 1st are excluded.
   - Projections run at **this month's pace** (since 12/19): the 6-week weekday averages times `paceR` (this month's days vs those averages, eased in over the first 7 traded days). Day cards still show the plain 6-wk avg.
@@ -101,12 +106,12 @@ The month-to-date section (CSS, HTML and JS) lives entirely in **`tools/add_mtd_
 - **Collapsed tile is 3 rows** (Bryan wants them compact): name · latest day vs a week earlier · gap at pace; the progress bar; MTD of target · floor $/day · vs prior months.
 - **"Check data" flags:** a tile flags a day under 40% of its 6-wk avg. When Bryan confirms a flagged day is real (e.g. "open but slow day"), add it to `data/checked_days.json` (store → {"YYYY-MM-DD": note}) and re-run `add_mtd_section.py` + `build_planner.py`; the flag disappears. First entries 11/27: Wellington 11/23, WPB 11/27, Lake Worth 11/27, all open but slow.
 - **Floor figure on each tile:** average net per traded day, leaving out the 1st's billing, vs all of last month. Hidden under $200/day (Cooper City presale).
-- **Store health section** (after the tiles), built by **`tools/add_health_section.py`** from `data/mytime.csv` (ticket level) and re-run by `refresh_pages.py`. Edit it there, never in the HTML.
-  - Membership health cards: members billed on the 1st by month (7 months), change since 3 months ago, peak, new membership sales per 30 days. Shrinking/growing = 5% or more over 3 months; headline names the shrinking stores.
-  - Store scorecard fold: floor $/day, visits/day (service tickets), average service ticket (gross), discount % of services, members, each with change vs last month and a 7-month bar sparkline. Cooper City left out until it opens.
+- **Store health group** (after the month-to-date group), built by **`tools/add_health_section.py`** from `data/mytime.csv` (ticket level) and re-run by `refresh_pages.py`. Edit it there, never in the HTML.
+  - Membership row (cards): members billed on the 1st by month (7 months), change since 3 months ago, peak, new membership sales per 30 days. Shrinking/growing = 5% or more over 3 months; the headline counts the shrinking stores and the detail line names them.
+  - Scorecard row: floor $/day, visits/day (service tickets), average service ticket (gross), discount % of services, members, each with change vs last month and a 7-month bar sparkline. Cooper City left out until it opens.
   - PBG East bills many members on sign-up dates, so its 1st-of-month count is only part of its base; the card says so.
-  - It hides the weekday view's "By month" fold, which the scorecard replaces.
-- **Trends fold:** measure and compare-month controls, KPIs, chart A (running gap vs the comparison month: green ahead, red behind, future days faded) and chart B (daily pairs). A store chip picks what is charted.
+  - It hides the store detail group's "Month by month" row, which the scorecard replaces.
+- **Trend vs earlier months row:** measure and compare-month controls, KPIs, chart A (running gap vs the comparison month: green ahead, red behind, future days faded) and chart B (daily pairs). A store chip picks what is charted.
 - **Dark mode:** neutral charcoal, `body.dark` variables. Bryan dislikes navy and orange in dark mode; keep Skye blues and soft Daisy yellow.
 - **Brand colors:** Skye `#2F9BD7`-family blues, Daisy yellow, Shadow navy text.
 - **Testing:** check pages headless with Playwright. Look for page errors and for `scrollWidth` wider than the viewport at 390px and at 1280px, in light and dark mode.
