@@ -25,9 +25,9 @@ GitHub `bcottlev/sh-plantation-revenue-tracker`. Every push to `main` deploys to
 
 MyTime exports (Reports → Revenue Time Series → CSV) land in his iCloud folder:
 
-`~/Library/Mobile Documents/com~apple~CloudDocs/Investments/Scenthound/Administration /AI/Revenue Analysis/`
+`~/Library/Mobile Documents/com~apple~CloudDocs/Investments/Scenthound/Administration/AI/Revenue Analysis/`
 
-There is a space before `/AI`. Usually there are two new files: one for all stores and one for PBG (file names end in `PBG` or `pga`). Take the newest files by modified time; the 5-digit number in the name increases with each export.
+Usually there are two new files: one for all stores and one for PBG (file names end in `PBG` or `pga`). Take the newest files by modified time; the 5-digit number in the name increases with each export.
 
 ```bash
 git pull --rebase
