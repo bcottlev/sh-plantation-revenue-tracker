@@ -347,6 +347,8 @@ body.dark .tip b{color:#1C2D5A}
 .fresh .rf.spin svg{animation:rfspin .8s linear infinite}
 @keyframes rfspin{to{transform:rotate(360deg)}}
 @media (max-width:900px){.fresh{order:9;flex-basis:100%;margin-left:0;padding:4px 0 8px}.bar .fresh ~ .theme{margin-left:auto}}
+/* phones: the data date and the dark-mode switch share the bar's second line, instead of a line each */
+@media (max-width:560px){.fresh{flex:1 1 auto;padding:2px 0 7px}.bar .fresh ~ .theme{order:10;padding:0 2px 5px 10px}}
 .mtd .controls{margin:14px 0 14px}
 .mtd-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:4px 0 4px}
 .mtd-kpi{background:var(--skye-8);border-radius:12px;padding:12px 14px;border-top:3px solid var(--skye)}
@@ -412,19 +414,19 @@ body.dark .mtd-copy{background:var(--daisy);border-color:var(--daisy);color:#1C2
 .mtd-copy:focus-visible{outline:2px solid var(--skye);outline-offset:2px}
 .mtd-pre{white-space:pre-wrap;background:var(--skye-8);border-radius:8px;padding:10px 12px;font-size:13px;color:var(--ink);margin-top:8px}
 
-.ov{margin:8px 0 0;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.ov{margin:2px 0 0;overflow-x:auto;-webkit-overflow-scrolling:touch}
 .ov-top{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin-bottom:8px;font-size:13px;color:var(--mute)}.ov-top .seg{margin:0}
 .ov table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
-.ov th,.ov td{padding:9px 10px;text-align:right;font-size:14.5px;font-weight:400;color:var(--ink);white-space:nowrap;border-bottom:1px solid var(--line)}
-.ov thead th{font-size:12.5px;font-weight:600;color:var(--mute);vertical-align:bottom}.ov thead button{all:unset;cursor:pointer;white-space:normal}.ov thead button:hover{color:var(--skye)}.ov thead button:focus-visible{outline:2px solid var(--skye);outline-offset:2px}
+.ov th,.ov td{padding:5px 8px;text-align:right;font-size:13.5px;font-weight:400;color:var(--ink);white-space:nowrap;border-bottom:1px solid var(--line)}
+.ov thead th{font-size:12px;line-height:1.25;font-weight:600;color:var(--mute);vertical-align:bottom}.ov thead button{all:unset;cursor:pointer;white-space:normal}.ov thead button:hover{color:var(--skye)}.ov thead button:focus-visible{outline:2px solid var(--skye);outline-offset:2px}
 .ov thead .on{color:var(--ink);text-decoration:underline;text-decoration-color:var(--skye);text-decoration-thickness:2px;text-underline-offset:4px}
-.ov thead .g th{font-size:13px;font-weight:700;color:var(--shadow);text-align:center;border-bottom:0;padding-bottom:2px}.ov thead .g td{border-bottom:0}body.dark .ov thead .g th{color:var(--ink)}
+.ov thead .g th{font-size:12.5px;font-weight:700;color:var(--shadow);text-align:center;border-bottom:0;padding:4px 8px 0}.ov thead .g td{border-bottom:0}body.dark .ov thead .g th{color:var(--ink)}
 .ov .dy{background:var(--skye-8)}.ov td.me,.ov th.me,.ov .mp+.dy,.ov th.me+.dy{border-left:1.5px solid var(--line)}.ov td.me{font-weight:600}.ov td.mp{color:var(--mute)}.ov td.me.g b{color:var(--great)}.ov td.me.a b{color:#8A5F00}.ov td.me.r b{color:var(--bad)}body.dark .ov td.me.a b{color:#E6B84A}.ov td.me b{font-weight:inherit}
-.ov tr>:first-child{text-align:left;padding-left:0}.ov tbody th{font-weight:600;white-space:normal}
+.ov tr>:first-child{text-align:left;padding-left:0}.ov tbody th{font-weight:600;white-space:nowrap}
 .ov tr[data-s]{cursor:pointer}.ov tr[data-s]:hover>*{background:var(--skye-20)}.ov tr[data-s]:focus-visible{outline:2px solid var(--skye);outline-offset:-2px}
 .ov tr.grp>*{font-weight:700}.ov tr:not(.grp)+tr.grp>*{border-top:2px solid var(--ink-70)}
 .ov .need{font-weight:700}.ov .need.g{color:var(--great)}.ov .need.a{color:#8A5F00}.ov .need.r{color:var(--bad)}body.dark .ov .need.a{color:#E6B84A}.ov .nw{color:var(--mute);font-weight:400}.ov .usd{color:var(--mute)}
-@media (max-width:560px){.ov th,.ov td{padding:9px 4px;font-size:12.5px}.ov .usd{display:block;font-size:11px}.ov thead th{font-size:11px}.ov thead .g th{font-size:12px}.ov tr>:last-child{padding-right:6px}}
+@media (max-width:560px){.ov th,.ov td{padding:6px 4px;font-size:12.5px}.ov tbody th{white-space:normal}.ov .usd{display:block;font-size:11px}.ov thead th{font-size:11px}.ov thead .g th{font-size:12px}.ov tr>:last-child{padding-right:6px}}
 
 .mtd-tiles{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin:16px 0 6px;align-items:start}
 .tile{background:var(--skye-8);border-radius:12px;padding:10px 14px 9px;border:1px solid transparent}
@@ -510,26 +512,35 @@ body.dark .mtd-t tr.grp td{border-top-color:#5A5955}body.dark .mtd-pre{backgroun
  .mtd-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
  .mtd-t td{font-size:13px}.mtd-t th{font-size:10px;letter-spacing:.08em}.mtd-t .mtd-bar{display:none}
 }
-/* ---- page layout, shared by the main page and the planner (Bryan, 12/29): three groups (month to date, store health, store detail).
-   Each group is a small label (topic · period · scope), a one-line answer and plain rows that open.
-   Only the labels are capitals. A row is just its name: what is inside goes in its hover text. ---- */
-body .mtd,body .hl,body .sect#weekday{margin:0 0 56px;padding:0;border:0}
-body .ghead{margin:0 0 14px}
-body .ghead>.eyebrow{font-size:11px;letter-spacing:.12em;color:var(--mute);margin:0 0 6px}
-body .ghead h2{font-family:Barlow,"Trade Gothic",system-ui,sans-serif;font-weight:600;font-size:clamp(19px,3.4vw,22px);letter-spacing:-.01em;line-height:1.15;margin:0 0 4px;color:var(--shadow)}
-body .mtd .ghead h2{font-size:clamp(22px,4.2vw,30px);line-height:1.12}
-body .ghead>.range{font-size:13.5px;font-weight:500;color:var(--ink-70);font-variant-numeric:tabular-nums;margin:0}
+/* ---- page layout, shared by the main page and the planner. Three groups: month to date, store health, store detail.
+   Bryan, 12/29: first "organize it from first principles" (ten equal rows in capitals felt busy), then, of the quiet
+   version, "too spacey and inefficient". So space separates groups, not items, and nothing on the page is only a label:
+   a group is a small label and ONE line (its answer, then the detail), and each row shows its own answer beside its
+   name (.rv), so the page reads without opening anything. Only the labels are capitals. ---- */
+body .wrap{padding-top:16px}
+body .bar{margin-bottom:18px}
+body .mtd,body .hl,body .sect#weekday{margin:0 0 26px;padding:0;border:0}
+body .ghead{display:flex;flex-wrap:wrap;align-items:baseline;gap:1px 14px;margin:0 0 7px}
+body .ghead>.eyebrow{flex:0 0 100%;font-size:10.5px;letter-spacing:.12em;color:var(--mute);margin:0 0 2px}
+body .ghead h2{font-family:Barlow,"Trade Gothic",system-ui,sans-serif;font-weight:600;font-size:19px;letter-spacing:-.01em;line-height:1.25;margin:0;color:var(--shadow)}
+body .mtd .ghead h2{font-size:22px;line-height:1.2}
+body .ghead>.range{font-size:13px;line-height:1.35;font-weight:500;color:var(--ink-70);font-variant-numeric:tabular-nums;margin:0}
 body .ghead>.range b{color:var(--shadow);font-weight:700}
 body.dark .ghead h2,body.dark .ghead>.range b{color:var(--ink)}
 body .ghead .up{color:var(--great)}body .ghead .down{color:var(--bad)}
 body .rows{border-bottom:1px solid var(--line)}
-body .fold.row{display:flex;align-items:baseline;gap:10px;margin:0;padding:12px 2px;border:0;border-top:1px solid var(--line);border-radius:0;font-size:15px;font-weight:600;letter-spacing:0;text-transform:none;line-height:1.3;color:var(--shadow)}
+body .fold.row{display:flex;align-items:baseline;gap:8px;margin:0;padding:7px 2px;border:0;border-top:1px solid var(--line);border-radius:0;font-size:14.5px;font-weight:600;letter-spacing:0;text-transform:none;line-height:20px;color:var(--shadow)}
 body.dark .fold.row{color:var(--ink)}
 body .fold.row:hover{color:var(--skye)}
-body .fold.row::before{align-self:center;border-left-width:6px;border-top-width:4px;border-bottom-width:4px;opacity:.45}
+body .fold.row::before{align-self:flex-start;margin-top:6px;border-left-width:6px;border-top-width:4px;border-bottom-width:4px;opacity:.45}
 body .fold.row::after,body .fold.sub::after{content:none}
-body .fold.row+.fbody:not(.closed){padding:2px 0 26px}
-body .fold.sub{margin:12px 0 0;padding:6px 0;border:0;font-size:13px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--ink-70)}
+/* a row = its name, in a column as wide in every group, then its answer in one quiet line (two when the row is narrow) */
+body .fold.row .rn{flex:0 0 13em}
+body .fold.row .rv{flex:1 1 0;min-width:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:13px;line-height:20px;font-weight:400;color:var(--ink-70);font-variant-numeric:tabular-nums}
+body .rv i{font-style:normal;color:var(--mute)}
+body .rv .up{color:var(--great)}body .rv .down{color:var(--bad)}body .rv .amb{color:#8A5F00}body.dark .rv .amb{color:#E6B84A}
+body .fold.row+.fbody:not(.closed){padding:2px 0 16px}
+body .fold.sub{margin:10px 0 0;padding:5px 0;border:0;font-size:13px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--ink-70)}
 /* the charts inside a store tile open the same quiet way */
 body .tile .tf{font-size:13px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--ink-70);margin:12px 0 0;padding:10px 0 2px;border-bottom:0;border-top:1px solid var(--line)}
 body .tile .tf:hover{color:var(--skye)}
@@ -537,10 +548,17 @@ body .tile .tf::before{border-left-width:6px;border-top-width:4px;border-bottom-
 body .tile .tf::after,body .tile .tf[aria-expanded]::after{content:none}
 body .tile .body>.tf:first-child{border-top:0;margin-top:0;padding-top:8px}
 body .days,body .periods,body .sect#weekday .days,body .sect#weekday .periods{margin:0}
-body .mtd-tiles{margin:10px 0 0}
-body #wkbody>.range{margin:8px 0 0}
+body .mtd-tiles{margin:8px 0 0}
+body #wkbody>.range{margin:6px 0 0}
 body #otable{overflow-x:auto;-webkit-overflow-scrolling:touch}
-@media (max-width:640px){body .fold.row{padding:13px 2px}body .mtd,body .hl,body .sect#weekday{margin-bottom:44px}}
+/* phones: the answer goes under the name, on up to two lines */
+@media (max-width:640px){
+ body .mtd,body .hl,body .sect#weekday{margin-bottom:22px}
+ body .fold.row{flex-wrap:wrap;row-gap:0;padding:8px 2px 9px}
+ body .fold.row .rn{flex:1 1 0}
+ body .fold.row .rv{flex:0 0 100%;box-sizing:border-box;padding-left:14px;font-size:12.5px;line-height:1.35}
+}
+body .fold.row .rv:empty{display:none}
 /* store picker in the store detail heading: the store name with a caret; the real select lies over it, invisible */
 body .pick{position:relative;display:inline-flex;align-items:center;gap:9px;cursor:pointer;border-radius:6px}
 body .pick::after{content:"";border-left:5px solid transparent;border-right:5px solid transparent;border-top:6px solid currentColor;opacity:.45;margin-top:3px}
@@ -564,11 +582,11 @@ body #locctl{display:none}
     <p class="range" id="mtd-sub"></p>
   </div>
   <div class="rows">
-  <p class="fold row" role="button" tabindex="0" aria-controls="mtd-ovb" aria-expanded="true" data-open="1" id="mtd-ovt" title="Every store's month to date against the last three months, its projected month end against target, and its daily pace.">By store</p>
+  <p class="fold row" role="button" tabindex="0" aria-controls="mtd-ovb" aria-expanded="true" data-open="1" id="mtd-ovt" title="Every store's month to date against the last three months, its projected month end against target, and its daily pace."><span class="rn">By store</span><span class="rv" id="mtd-ovv"></span></p>
   <div id="mtd-ovb" class="fbody"><div class="ov" id="mtd-ov"></div></div>
-  <p class="fold row" role="button" tabindex="0" aria-controls="mtd-tlb" aria-expanded="false" id="mtd-tlt" title="One tile per store: where it stands against the pace it needs, and the revenue needed each remaining day to reach the target. Open a tile for the detail.">Pace and daily targets</p>
+  <p class="fold row" role="button" tabindex="0" aria-controls="mtd-tlb" aria-expanded="false" id="mtd-tlt" title="One tile per store: where it stands against the pace it needs, and the revenue needed each remaining day to reach the target. Open a tile for the detail."><span class="rn">Pace and daily targets</span><span class="rv" id="mtd-tlv"></span></p>
   <div id="mtd-tlb" class="fbody"><div class="mtd-tiles" id="mtd-tiles"></div></div>
-  <p class="fold row" role="button" tabindex="0" aria-controls="mtd-trends" aria-expanded="false" id="mtd-ft" title="This month against earlier months, day by day, for the whole system or one store.">Trend vs earlier months</p>
+  <p class="fold row" role="button" tabindex="0" aria-controls="mtd-trends" aria-expanded="false" id="mtd-ft" title="This month against earlier months, day by day, for the whole system or one store."><span class="rn">Trend vs earlier months</span><span class="rv" id="mtd-ftv"></span></p>
   <div id="mtd-trends" class="fbody">
     <div class="controls">
       <div class="ctlrow">
@@ -664,6 +682,8 @@ const DATA_BY_LOC = {"Boca Raton":[["01-01",3,6396.5,-45.0,1],["01-02",4,264.0,1
   const storesOf = n => (GROUPS.find(g => g[0] === n) || [n, [n]])[1];
   const ticks = (lo,hi,n) => { const sp = hi - lo || 1, s0 = sp / n, mg = 10 ** Math.floor(Math.log10(s0)), step = [1,2,2.5,5,10].map(x => x*mg).find(x => x >= s0); const o = []; for (let v = Math.ceil(lo/step)*step; v <= hi + 1e-9; v += step) o.push(v); return o; };
   const ord = n => n + (n % 10 === 1 && n !== 11 ? "st" : n % 10 === 2 && n !== 12 ? "nd" : n % 10 === 3 && n !== 13 ? "rd" : "th");
+  const pm = p => `<span class="${p >= 0 ? "up" : "down"}">${p > 0 ? "+" : p < 0 ? "−" : ""}${Math.abs(p)}%</span>`;   // signed %, with a real minus sign
+  const rowVal = (id, h, tip) => { const e = document.getElementById(id); if (e) { e.innerHTML = h; e.title = tip || ""; } };   // the answer a row shows beside its name; what it means goes in its hover text
   let CH = null;
   function seg(id, opts, key){
     const el = document.getElementById(id);
@@ -881,7 +901,15 @@ const DATA_BY_LOC = {"Boca Raton":[["01-01",3,6396.5,-45.0,1],["01-02",4,264.0,1
     const on = T.filter(t => t.cls === "g").length, sysProj = T.reduce((a,t) => a + t.proj, 0), sysT = T.reduce((a,t) => a + t.m.T.t, 0);
     document.getElementById("mtd-head").textContent = `${on} of ${T.length} stores on pace to hit target`;
     const n = STORES.reduce((x,s) => x + G[s][CUR].net.slice(0, THRU).reduce((y,z) => y + z, 0), 0);
-    document.getElementById("mtd-sub").innerHTML = `System ${fmt(n)} month to date · projected <b>${fmt(sysProj)}</b> vs ${fmt(sysT)} target${STALE.length ? ` · not included until its ${MN[newestM-1]} data is in: ${STALE.map(x => { const d = lastDate(x); return x + " (data stops " + (d.getMonth()+1) + "/" + d.getDate() + ")"; }).join(", ")}` : ""}`;
+    document.getElementById("mtd-sub").innerHTML = `System ${fmt(n)} so far · projected <b>${fmt(sysProj)}</b> vs ${fmt(sysT)} target${STALE.length ? ` · not included until its ${MN[newestM-1]} data is in: ${STALE.map(x => { const d = lastDate(x); return x + " (data stops " + (d.getMonth()+1) + "/" + d.getDate() + ")"; }).join(", ")}` : ""}`;
+    // what the closed rows say. By store: the stores projected short of target, worst first, with projected month end as a share of target
+    const off = T.filter(t => t.cls !== "g");
+    rowVal("mtd-ovv", off.length ? `<i>Off pace</i> ` + off.slice(0, 5).map(t => `${t.s} <span class="${t.cls === "r" ? "down" : "amb"}">${Math.floor(t.proj / t.m.T.t * 100)}%</span>`).join(" · ") + (off.length > 5 ? ` · +${off.length - 5}` : "") : "Every store on pace", "Stores projected to finish the month under target, furthest first. The % is the projected month end as a share of the target.");
+    // Pace and daily targets: the latest day across the stores that traded, against the same stores a week earlier, and the open days left
+    (function(){ const d0 = new Date(YEAR, CUR-1, THRU), d7 = addD(d0, -7); let lv = 0, sc = 0, sp = 0, late = 0, any = false;
+      STORES.forEach(s => { const v = dayVal(s, d0); if (v == null) { if (netOn(s, d7) != null) late++; return; } any = true; lv += v; const [c, p] = pairOn(s, d0, d7); if (c != null && p != null) { sc += c; sp += p; } });
+      const left = Math.max(0, ...T.map(t => t.m.open)), ch = sp > 0 ? Math.round((sc / sp - 1) * 100) : null;
+      rowVal("mtd-tlv", !any ? "" : `<i>${DNS[d0.getDay()]} ${MN[CUR-1]} ${THRU}</i> ${fmt(lv)}${THRU === 1 ? " <i>excl. memberships</i>" : ""}${ch == null ? "" : ` · ${pm(ch)} <i>vs ${MN[d7.getMonth()]} ${d7.getDate()}</i>`}${late ? ` · <i>${late} store${late > 1 ? "s" : ""} not in yet</i>` : ""}${left ? ` · ${left} day${left > 1 ? "s" : ""} <i>left</i>` : ""}`, "The latest day at every store that traded, against the same stores a week earlier, and the open days left this month."); })();
     document.getElementById("mtd-tiles").innerHTML = T.map((t, i) => {
       const m = t.m, wk = weekRows(t.s, t.ld), fill = Math.min(100, m.mtd / m.T.t * 100), lc = t.pv > 0 && t.lc0 != null ? Math.round((t.lc0 / t.pv - 1) * 100) : null;
       const S = d => lab(d.dt);
@@ -931,6 +959,7 @@ const DATA_BY_LOC = {"Boca Raton":[["01-01",3,6396.5,-45.0,1],["01-02",4,264.0,1
     document.getElementById("mtd-eyebrow").textContent = `Month to date · ${MN[CUR-1]} 1–${THRU}, ${YEAR} · all scenters`;
     document.getElementById("mtd-kpis").innerHTML = [[CUR, n, MN[CUR-1] + " 1–" + THRU, "this month"], ...CMPS.map(m => { const v = sum(STORES, m, THRU); return [m, v, MN[m-1] + " 1–" + THRU, pc(pct(n, v)) + " vs " + MN[m-1]]; })]
       .map(([m,v,l,d]) => `<div class="mtd-kpi"><span>${l}</span><b>${fmt(v)}${m === CUR ? "" : `<em>${d}</em>`}</b></div>`).join("");
+    rowVal("mtd-ftv", (st.m === "total" ? "" : `<i>${MEAS[st.m]}</i> `) + CMPS.map(m => { const v = sum(STORES, m, THRU); return v ? `${pm(pct(n, v))} <i>vs ${MN[m-1]}</i>` : ""; }).filter(Boolean).join(" · "), "All stores, month to date, against the same dates in earlier months.");
     document.getElementById("mtd-ta").textContent = `${st.sel} · ahead or behind ${MN[st.c-1]}, month to date`;
     document.getElementById("mtd-tb").textContent = `${st.sel} · each day, ${MN[CUR-1]} vs ${MN[st.c-1]}`;
     document.getElementById("mtd-lcur").textContent = MN[CUR-1]; document.getElementById("mtd-lcmp").textContent = MN[st.c-1];

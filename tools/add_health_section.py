@@ -130,12 +130,12 @@ HTML = r'''<section class="hl" id="health">
     <p class="range" id="hl-sub"></p>
   </div>
   <div class="rows">
-  <p class="fold row" role="button" tabindex="0" aria-controls="hl-mem" aria-expanded="false" id="hl-mt" title="Members billed on the 1st of each month and new membership sales, store by store.">Membership</p>
+  <p class="fold row" role="button" tabindex="0" aria-controls="hl-mem" aria-expanded="false" id="hl-mt" title="Members billed on the 1st of each month and new membership sales, store by store."><span class="rn">Membership</span><span class="rv" id="hl-mv"></span></p>
   <div id="hl-mem" class="fbody">
     <p class="hl-note" id="hl-mnote"></p>
     <div class="hl-cards" id="hl-cards"></div>
   </div>
-  <p class="fold row" role="button" tabindex="0" aria-controls="hl-score" aria-expanded="false" id="hl-ft" title="Floor revenue per day, visits per day, average ticket, discounts and members for each store, this month against last.">Scorecard</p>
+  <p class="fold row" role="button" tabindex="0" aria-controls="hl-score" aria-expanded="false" id="hl-ft" title="Floor revenue per day, visits per day, average ticket, discounts and members for each store, this month against last."><span class="rn">Scorecard</span><span class="rv" id="hl-sv"></span></p>
   <div id="hl-score" class="fbody">
     <p class="hl-note" id="hl-best"></p>
     <div class="hl-wrap"><table class="hl-t" id="hl-table"></table></div>
@@ -206,10 +206,18 @@ JS = r'''
   // ---------- headline ----------
   const best = rows.filter(r => r.v.floor.at(-1) != null && r.v.floor.at(-1) >= Math.max(...r.v.floor.slice(0, -1).filter(x => x != null))).map(r => r.s);
   document.getElementById("hl-eyebrow").textContent = `Store health · ${mlab(M[0])}–${mlab(CURK)} ${thru.getFullYear()} · all scenters`;
-  const names = (n => n.length > 1 ? n.slice(0, -1).join(", ") + " and " + n.at(-1) : n[0] || "")(shrinking.map(c => c.s));
   document.getElementById("hl-head").textContent = shrinking.length ? `${shrinking.length} of ${cards.length} stores ${shrinking.length > 1 ? "are" : "is"} losing members` : "Membership bases are holding";
   const sf = sys[CURK].floor, sp = sys[prevK].floor;
-  document.getElementById("hl-sub").innerHTML = `${names ? esc(names) + " · system" : "System"} floor revenue ${fmt(sf)}/day in ${mlab(CURK)}, <span class="${sf >= sp ? "up" : "down"}">${sf >= sp ? "+" : ""}${pctc(sf, sp)}%</span> vs ${mlab(prevK)}`;
+  document.getElementById("hl-sub").innerHTML = `System floor revenue ${fmt(sf)}/day in ${mlab(CURK)}, <span class="${sf >= sp ? "up" : "down"}">${sf >= sp ? "+" : ""}${pctc(sf, sp)}%</span> vs ${mlab(prevK)}`;
+  // what the closed rows say. Membership: the shrinking stores, worst first, with the change since three months ago
+  const rowVal = (id, h, tip) => { const e = document.getElementById(id); if (e) { e.innerHTML = h; e.title = tip || ""; } };
+  rowVal("hl-mv", shrinking.length ? shrinking.slice(0, 4).map(c => `${esc(c.s)} <span class="down">${sgn(Math.round(c.ch * 100))}%</span>`).join(" · ") + (shrinking.length > 4 ? ` · +${shrinking.length - 4}` : "") + ` <i>since ${mlab(k3)} 1</i>`
+    : `No store down 5% or more <i>since ${mlab(k3)} 1</i>`, `Stores whose members billed on the 1st are down 5% or more since ${mlab(k3)} 1, largest drop first.`);
+  // Scorecard: the system row, this month against last (floor revenue is in the heading)
+  const sysVal = (k, label, unit) => { const col = COLS.find(c => c[0] === k), cur = sys[CURK][k], pv = sys[prevK][k]; if (cur == null) return "";
+    const dv = pv == null ? 0 : k === "disc" ? +(cur - pv).toFixed(1) : pctc(cur, pv);
+    return `<i>${label}</i> ${col[3](cur)}${unit}` + (dv ? ` <span class="${dv * col[4] > 0 ? "up" : "down"}">${dv > 0 ? "+" : "−"}${Math.abs(dv)}${k === "disc" ? " pts" : "%"}</span>` : ""); };
+  rowVal("hl-sv", [sysVal("vis", "Visits", "/day"), sysVal("avgt", "Avg ticket", ""), sysVal("disc", "Discounts", "")].filter(Boolean).join(" · "), `All stores together, ${mlab(CURK)} so far against all of ${mlab(prevK)}. Floor revenue per day is in the heading.`);
   document.getElementById("hl-best").textContent = best.length ? `Best floor revenue month in this view (${mlab(M[0])}–${mlab(CURK)}) for ${best.join(", ")}.` : "";
   // ---------- hover / tap readout for the month bars ----------
   const tip = document.createElement("div"); tip.className = "hl-tip"; tip.hidden = true; document.body.appendChild(tip);
