@@ -12,7 +12,7 @@ const code = [
   cut("  // day grid:", "  const MEAS ="),
   cut("  const fmt = n =>", "  const storesOf ="),
   cut("  // ---------- planner", "  let OPEN = {}"),
-  cut("  function weekRows(s, ld){", "  // ---------- overview table").replace("return {html, ax,", "return {rows, html, ax,"),
+  cut("  function weekRows(s, ld){", "  // ---------- overview table"),   // weekRows returns its rows itself since 12/30 (the page's tile tooltip reads them too)
   `return {STORES, CUR, THRU, DIM, MN, DNS, CMPS, tileData, weekRows};`,
 ].join("\n");
 const P = new Function(code)();

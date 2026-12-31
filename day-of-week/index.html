@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Scenthound SFL — Daily Revenue Tracker</title>
+<meta name="claude:search" content="Daily revenue tracker for the Scenthound SFL stores. It shows month-to-date net revenue for each store against its target, the projected month end, pace and daily targets, this week against earlier weeks, store health and a day-of-week view. You open the rows and store tiles, hover a bar to read its figures, and switch dark mode. Dense tables and thin bars in blue and yellow on white or charcoal. Also a sales dashboard or revenue versus target report.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Fraunces:opsz,wght,SOFT@9..144,300..500,100&display=swap" rel="stylesheet">
@@ -366,6 +367,15 @@ body.dark .mtd-kpi b{color:var(--ink)}
 .mtd-fig{position:relative;height:220px;margin-top:6px}.mtd-fig svg{position:absolute;inset:0;width:100%;height:100%}
 .mtd-tip{position:absolute;z-index:6;pointer-events:none;background:var(--white);color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:8px 10px;font-size:12.5px;line-height:1.4;box-shadow:0 4px 14px rgba(28,45,90,.18);white-space:nowrap}
 .mtd-tip b{display:block}.mtd-tip i{display:inline-block;width:10px;height:6px;border-radius:2px;margin-right:6px}.mtd-tip .s{color:var(--mute);font-size:11.5px}
+/* tile tooltip (Bryan, 12/30: "hover over them and see the data points"): a tile's heading and pace bar show the bar's points,
+   a day in "This week vs earlier weeks" shows each week's figure. One element for all tiles, fixed to the window. */
+.tile-tip{position:fixed;left:0;top:0;z-index:50}
+.tile-tip .tg{display:grid;grid-template-columns:auto auto auto;column-gap:14px;font-variant-numeric:tabular-nums}.tile-tip .tg.c2{grid-template-columns:auto auto}
+.tile-tip .n,.tile-tip .p{text-align:right}
+.tile-tip i.f.g{background:var(--great)}.tile-tip i.f.a{background:#E0A82E}.tile-tip i.f.r{background:var(--bad)}
+.tile-tip i.tk{width:2px;height:11px;margin:0 10px -2px 4px;border-radius:1px;background:var(--ink-70)}
+.tile-tip i.lm{height:8px;margin-bottom:-1px}
+.tw .bars.on{background:color-mix(in srgb,var(--shadow) 7%,transparent);box-shadow:0 0 0 3px color-mix(in srgb,var(--shadow) 7%,transparent);border-radius:3px}
 .mtd-note{font-size:12.5px;color:var(--mute);margin:6px 0 0}
 .mtd-t{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;margin-top:8px}
 .mtd-t th{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);text-align:right;padding:0 0 8px;border-bottom:1.5px solid var(--line);white-space:nowrap}
@@ -456,9 +466,9 @@ body.dark .tile .gap.a{color:#E6B84A}
 .tw .dl{font-size:13.5px;color:var(--ink)}
 .tw .bars{position:relative;display:flex;flex-direction:column;gap:3px;padding:3px 0}
 .tw .bars b{display:block;height:5px;border-radius:3px;min-width:2px;position:relative}.tw .bars b.c{height:10px;background:var(--skye)}
-.tw .bars b.w1,.tw-leg i.w1{background:#8C9AA8}.tw .bars b.w2,.tw-leg i.w2{background:#B3BFCA}.tw .bars b.w3,.tw-leg i.w3{background:#D2DAE2}
-body.dark .tw .bars b.w1,body.dark .tw-leg i.w1{background:#8A8984}body.dark .tw .bars b.w2,body.dark .tw-leg i.w2{background:#B5B3AC}body.dark .tw .bars b.w3,body.dark .tw-leg i.w3{background:#DAD8D1}
-.tw .bars b.lm,.tw-leg i.lm{background:transparent;border:1.5px dashed var(--mute);box-sizing:border-box}.tw .bars b.lm{height:7px}
+.tw .bars b.w1,.tw-leg i.w1,.tile-tip i.w1{background:#8C9AA8}.tw .bars b.w2,.tw-leg i.w2,.tile-tip i.w2{background:#B3BFCA}.tw .bars b.w3,.tw-leg i.w3,.tile-tip i.w3{background:#D2DAE2}
+body.dark .tw .bars b.w1,body.dark .tw-leg i.w1,body.dark .tile-tip i.w1{background:#8A8984}body.dark .tw .bars b.w2,body.dark .tw-leg i.w2,body.dark .tile-tip i.w2{background:#B5B3AC}body.dark .tw .bars b.w3,body.dark .tw-leg i.w3,body.dark .tile-tip i.w3{background:#DAD8D1}
+.tw .bars b.lm,.tw-leg i.lm,.tile-tip i.lm{background:transparent;border:1.5px dashed var(--mute);box-sizing:border-box}.tw .bars b.lm{height:7px}
 .tw .bars b.lm span{position:absolute;left:100%;top:50%;transform:translateY(-50%);margin-left:6px;font-size:11.5px;color:var(--mute);white-space:nowrap;font-weight:400}
 .tw .dl,.tw .vv{align-self:start;padding-top:1px}.tw{row-gap:9px}
 .tw .bars u{position:absolute;top:0;bottom:0;width:0;border-left:1.5px dashed;text-decoration:none;opacity:.7}.tw .bars u.l{border-color:var(--bad)}.tw .bars u.h{border-color:var(--great)}
@@ -638,7 +648,7 @@ body .mtd-kpi em{font-size:12px;margin-left:6px}
   <p class="fold row" role="button" tabindex="0" aria-controls="mtd-ovb" aria-expanded="true" data-open="1" id="mtd-ovt" title="Every store's month to date against the last three months, its projected month end against target, and its daily pace."><span class="rn">By store</span><span class="rv" id="mtd-ovv"></span></p>
   <div id="mtd-ovb" class="fbody"><div class="ov" id="mtd-ov"></div></div>
   <p class="fold row" role="button" tabindex="0" aria-controls="mtd-tlb" aria-expanded="false" id="mtd-tlt" title="One tile per store: where it stands against the pace it needs, and the revenue needed each remaining day to reach the target. Open a tile for the detail."><span class="rn">Pace and daily targets</span><span class="rv" id="mtd-tlv"></span></p>
-  <div id="mtd-tlb" class="fbody"><div class="mtd-tiles" id="mtd-tiles"></div></div>
+  <div id="mtd-tlb" class="fbody"><div class="mtd-tiles" id="mtd-tiles"></div><div class="mtd-tip tile-tip" id="mtd-tt" hidden></div></div>
   <p class="fold row" role="button" tabindex="0" aria-controls="mtd-trends" aria-expanded="false" id="mtd-ft" title="This month against earlier months, day by day, for the whole system or one store."><span class="rn">Trend vs earlier months</span><span class="rv" id="mtd-ftv"></span></p>
   <div id="mtd-trends" class="fbody">
     <div class="controls">
@@ -1513,15 +1523,17 @@ render();
     const MIN_REV = 600;  // red minimum-revenue line in every store tile
     const mx0 = Math.max(1000, ...rows.flatMap(r => [r.c || 0, ...r.back.map(x => x.v || 0)])), mx = Math.ceil(mx0 * 1.08 / 500) * 500, P = v => Math.max(0, Math.min(100, v / mx * 100));
     const nt = v => v ? " (without memberships)" : "";
-    const html = rows.map(r => { const ch = r.cc != null && r.p > 0 ? Math.round((r.cc / r.p - 1) * 100) : null;
-      const bk = r.back.filter(x => x.v != null).map(x => x.lm
+    // data-wk = the row's place in `rows`: the tile tooltip reads the day's figures from there (no title on a bar, or two tooltips would show)
+    const html = rows.map((r, i) => { const ch = r.cc != null && r.p > 0 ? Math.round((r.cc / r.p - 1) * 100) : null;
+      const seen = r.back.filter(x => x.v != null), bk = seen.map(x => x.lm
         ? `<b class="lm" style="width:${P(x.v)}%"><span>${MN[x.d.getMonth()]} ${x.d.getDate()}</span></b>`
-        : `<b class="w${x.w}" style="width:${P(x.v)}%" title="${lab(x.d)}: ${fmt(x.v)}${nt(x.nm)}"></b>`).join("");
-      return `<div class="dl">${DNS[r.dt.getDay()]} <span class="md">${r.dt.getMonth()+1}/</span>${r.dt.getDate()}${r.first ? "*" : ""}</div><div class="bars"><u class="l" style="left:${P(MIN_REV)}%"></u><u class="h" style="left:${P(1000)}%"></u><b class="c" style="width:${P(r.c || 0)}%" title="${lab(r.dt)}: ${fmt(r.c || 0)}${nt(r.first)}"></b>${bk}</div>
-        <div class="vv">${r.c == null ? "—" : fmt(r.c)}${ch == null ? "" : `<em class="${ch >= 0 ? "up" : "down"}">${ch > 0 ? "+" : ""}${ch}%</em>`}</div>`; }).join("");
+        : `<b class="w${x.w}" style="width:${P(x.v)}%"></b>`).join("");
+      const say = [`${lab(r.dt)}: ${r.c == null ? "no figure" : fmt(r.c)}${nt(r.first)}`, ...seen.map(x => `${lab(x.d)}: ${fmt(x.v)}${nt(x.nm)}`)].join("; ");
+      return `<div class="dl" data-wk="${i}">${DNS[r.dt.getDay()]} <span class="md">${r.dt.getMonth()+1}/</span>${r.dt.getDate()}${r.first ? "*" : ""}</div><div class="bars" data-wk="${i}" role="img" aria-label="${say}"><u class="l" style="left:${P(MIN_REV)}%"></u><u class="h" style="left:${P(1000)}%"></u><b class="c" style="width:${P(r.c || 0)}%"></b>${bk}</div>
+        <div class="vv" data-wk="${i}">${r.c == null ? "—" : fmt(r.c)}${ch == null ? "" : `<em class="${ch >= 0 ? "up" : "down"}">${ch > 0 ? "+" : ""}${ch}%</em>`}</div>`; }).join("");
     const ax = [0, MIN_REV, 1000, mx].filter((v,i,a) => a.indexOf(v) === i).map(v => `<span class="${v === MIN_REV ? "l" : v === 1000 ? "h" : ""}" style="left:${P(v)}%">${fmt(v)}</span>`).join("");
     const both = rows.filter(r => r.cc != null && r.p != null), sc = both.reduce((a,r) => a + r.cc, 0), sp = both.reduce((a,r) => a + r.p, 0);
-    return {html, ax, sc, sp, first: rows.find(r => r.first)};
+    return {rows, html, ax, sc, sp, first: rows.find(r => r.first)};
   }
   // ---------- overview table: month to date | month end | daily ----------
   const OPENED = {"Cooper City": 12};                        // month a new store opened: months before it are shown as "new"
@@ -1564,6 +1576,49 @@ render();
       else if (r) go(r.dataset.s); });
     el.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.matches("tr[data-s]")) go(e.target.dataset.s); });
   })();
+  // ---------- tile tooltip (Bryan, 12/30): hover a tile's heading or pace bar for the bar's points; hover a day in
+  // "This week vs earlier weeks" for each week's figure. The two charts in a tile keep their own tooltip (hover()). ----------
+  const TD = {};                                             // per store, kept by tiles(): {t: its tile figures, wk: its week rows}
+  const mday = dt => MN[dt.getMonth()] + " " + dt.getDate();
+  function paceTip(t){
+    const m = t.m, T = m.T.t, n = m.open, days = n + " open day" + (n > 1 ? "s" : "") + " left", of = v => T > 0 ? v + "%" : "";
+    const row = (k, l, v, p) => `<span><i${k ? ` class="${k}"` : ""}></i>${l}</span><span class="n">${fmt(v)}</span><span class="p s">${p}</span>`;
+    const left = !n ? "No open days left · " + (m.gap > 0 ? fmt(m.gap) + " short of target" : m.gap < 0 ? fmt(-m.gap) + " over target" : "on target")
+      : m.gap <= 0 ? "Target reached · " + days : `${days}: ${fmt(m.gap / n)} a day needed, ${fmt((m.mid - m.mtd) / n)} at pace`;
+    return `<b>${MN[CUR-1]} ${THRU > 1 ? "1–" + THRU : 1}</b><div class="tg">${row("f " + t.cls, "So far", m.mtd, of(Math.round(m.mtd / T * 100)))}${row("tk", "Should be at", t.share * T, of(Math.round(t.share * 100)))}${row("", "Projected month end", t.proj, of(Math.floor(t.proj / T * 100)))}${row("", "Target", T, "")}</div><div class="s">${left}</div>`;
+  }
+  function weekTip(r){
+    const note = r.first || r.back.some(x => x.nm);          // a 1st of the month is shown without memberships: say so beside it
+    const row = (k, l, v, nm) => `<span><i ${k}></i>${l}</span><span class="n">${v == null ? "—" : fmt(v)}</span>${note ? `<span class="p s">${nm ? "excl. memberships" : ""}</span>` : ""}`;
+    return `<b>${DNS[r.dt.getDay()]} ${mday(r.dt)}</b><div class="tg${note ? "" : " c2"}">${row('style="background:var(--skye)"', "This week", r.c, r.first)}${r.back.map(x => row(`class="${x.lm ? "lm" : "w" + x.w}"`, mday(x.d), x.v, x.nm)).join("")}</div>`;
+  }
+  (function(){ const box = document.getElementById("mtd-tiles"), tip = document.getElementById("mtd-tt"); if (!box || !tip) return;
+    let quiet = null, lit = null;                            // quiet = the tile whose heading was just clicked (no tip until the pointer leaves the heading); lit = the day row in view
+    const dim = () => { if (lit) { lit.classList.remove("on"); lit = null; } };
+    const hide = () => { tip.hidden = true; dim(); };
+    const show = (h, x, a, above) => { tip.innerHTML = h; tip.hidden = false;
+      const tw = tip.offsetWidth, th = tip.offsetHeight, vw = document.documentElement.clientWidth, vh = document.documentElement.clientHeight;
+      let L = x + 14; if (L + tw > vw - 8) L = x - tw - 14;
+      let Y = above ? a.top - th - 8 : a.bottom + 10; if (above ? Y < 8 : Y + th > vh - 8) Y = above ? a.bottom + 8 : a.top - th - 10;
+      tip.style.left = Math.max(8, L) + "px"; tip.style.top = Math.max(8, Y) + "px"; };
+    const move = ev => {
+      const tile = ev.target.closest(".tile"), d = tile && TD[tile.dataset.s]; if (!d) return hide();
+      const cell = ev.target.closest("[data-wk]");
+      if (cell) { const bars = cell.parentNode.querySelector(`.bars[data-wk="${cell.dataset.wk}"]`);
+        if (lit !== bars) { dim(); lit = bars; bars.classList.add("on"); }
+        quiet = null; return show(weekTip(d.wk[+cell.dataset.wk]), ev.clientX, bars.getBoundingClientRect(), true); }
+      if (lit && ev.target.classList.contains("tw")) return;  // between two day rows: keep the day in view, so the tip does not blink on the way down
+      dim();
+      const pb = tile.querySelector(".pb").getBoundingClientRect(), touch = ev.pointerType === "touch";   // a tap on the heading opens the tile, so on touch only the bar shows the tip
+      if (ev.clientY > pb.bottom + 5 || (touch && (ev.clientY < pb.top - 8 || ev.target.closest(".th")))) { quiet = null; return hide(); }
+      if (quiet === tile) return hide();
+      quiet = null; show(paceTip(d.t), ev.clientX, pb, false); };
+    box.addEventListener("pointermove", move); box.addEventListener("pointerdown", move);
+    box.addEventListener("pointerleave", ev => { if (ev.pointerType !== "touch") { quiet = null; hide(); } });
+    box.addEventListener("click", e => { const th = e.target.closest(".th"); if (th) { quiet = e.detail ? th.closest(".tile") : null; hide(); } });   // e.detail is 0 for a keyboard or scripted click: the pointer is not on the heading then
+    document.addEventListener("pointerdown", e => { if (!box.contains(e.target)) hide(); });
+    addEventListener("scroll", hide, {passive: true, capture: true});
+  })();
   function tiles(){
     overview();
     const T = STORES.map(s => ({s, ...tileData(s)})).sort((a,b) => a.diff - b.diff);
@@ -1581,6 +1636,7 @@ render();
       rowVal("mtd-tlv", !any ? "" : `<i>${DNS[d0.getDay()]} ${MN[CUR-1]} ${THRU}</i> ${fmt(lv)}${THRU === 1 ? " <i>excl. memberships</i>" : ""}${ch == null ? "" : ` · ${pm(ch)} <i>vs ${MN[d7.getMonth()]} ${d7.getDate()}</i>`}${late ? ` · <i>${late} store${late > 1 ? "s" : ""} not in yet</i>` : ""}${left ? ` · ${left} day${left > 1 ? "s" : ""} <i>left</i>` : ""}`, "The latest day at every store that traded, against the same stores a week earlier, and the open days left this month."); })();
     document.getElementById("mtd-tiles").innerHTML = T.map((t, i) => {
       const m = t.m, wk = weekRows(t.s, t.ld), fill = Math.min(100, m.mtd / m.T.t * 100), lc = t.pv > 0 && t.lc0 != null ? Math.round((t.lc0 / t.pv - 1) * 100) : null;
+      TD[t.s] = {t, wk: wk.rows};
       const S = d => lab(d.dt);
       const big = Math.max(...m.days.map(x => x.tgt), 0);
       let run = m.mtd; m.days.forEach(x => { if (x.k !== "closed") run += x.tgt; x.cum = run; });
@@ -1589,7 +1645,7 @@ render();
       TXT[t.s] = `*${t.s} · ${MN[CUR-1]} targets*\nSo far: ${fmt(m.mtd)} · Target: ${fmt(m.T.t)}${m.gap > 0 ? ` · ${fmt(m.gap)} to go` : " ✅"}\n` + m.days.filter(x => x.k !== "closed").map(x => `${S(x)}: ${fmt(x.tgt)}${x.k === "sat" ? " (holiday eve)" : ""} → ${fmt(x.cum)} total`).join("\n");
       return `<div class="tile${OPEN[t.s] ? " open" : ""}" data-s="${t.s}">
         <button type="button" class="th" aria-expanded="${!!OPEN[t.s]}"><span class="tn">${t.s}<i>▾</i></span><span class="ld">${DNS[t.ld.getDay()]} <b>${fmt(t.lv)}</b>${t.ld.getDate() === 1 ? " excl. memberships" : ""}${lc == null ? "" : ` ${pc(lc)} vs ${(addD(t.ld, -7).getMonth()+1) + "/" + addD(t.ld, -7).getDate()}`}${t.flags.length ? ` · <span class="flag">check data</span>` : ""}</span><span class="gap ${t.cls}">${kd(t.diff)} at pace</span></button>
-        <div class="pb" title="Tick = where the store normally is by the ${ord(THRU)} (${Math.round(t.share*100)}% of target)"><span class="f ${t.cls}" style="width:${fill}%"></span><span class="k" style="left:${Math.min(100, t.share*100)}%"></span></div>
+        <div class="pb" role="img" aria-label="So far ${fmt(m.mtd)} of the ${fmt(m.T.t)} target. Should be at ${fmt(t.share * m.T.t)} by ${MN[CUR-1]} ${THRU}. Projected month end ${fmt(t.proj)}."><span class="f ${t.cls}" style="width:${fill}%"></span><span class="k" style="left:${Math.min(100, t.share*100)}%"></span></div>
         <div class="ft"><span>${fmt(m.mtd)} of ${fmt(m.T.t)} (${Math.round(m.mtd / m.T.t * 100)}%) · <span title="Day ${THRU} of ${DIM(CUR)}">month ${Math.round(THRU / DIM(CUR) * 100)}% done</span>${t.fl && t.fl > 200 ? ` · <span class="fl" title="Average per traded day, leaving out the 1st's billing${t.fp ? `; ${MN[CUR-2]} was ${fmt(t.fp)}` : ""}">Floor <b>${fmt(t.fl)}/day</b>${t.fp ? ` ${pc(pct(t.fl, t.fp))}` : ""}</span>` : ""}</span><span>${t.cmp.join(" · ")}</span></div>
         ${RAMP[t.s] ? `<div class="ramp" title="Members = paid membership charges in the 30 days through ${RAMP[t.s].thru}">Corp goal: <b>${RAMP[t.s].members} members</b> by ${RAMP[t.s].membersBy} (about ${RAMP[t.s].now} now) · <b>$${RAMP[t.s].rev/1000}k month</b> by ${RAMP[t.s].revBy}</div>` : ""}
         <div class="body">
@@ -1650,6 +1706,26 @@ render();
     const sync = () => { const d = document.body.classList.contains("dark"); OCOLORS.splice(0, OCOLORS.length, ...(d ? DARKC : LIGHTC)); if (typeof renderOutreach === "function") renderOutreach(); };
     document.getElementById("themeswitch").addEventListener("click", sync); sync();
   }
+})();
+/* ---- app icon (Bryan, 12/30: "want to improve the icon", of the Revenue artifact installed as a Mac app) ----
+   Only inside that app's own window does Claude hand the page claude.use("desktop"); there the page draws its Dock icon and passes it on.
+   On the website and everywhere else this does nothing. Claude uses the drawing as it is, so the tile, its margin and its round corners
+   are part of it (margin 50 and radius 93 on a 512 canvas, the same as Claude's stock tile).
+   The design is Bryan's pick from two sheets of options (12/30: "like dots", then "as shown but white not blue"). */
+(function(){
+  const icon = () => { const c = document.createElement("canvas"); c.width = c.height = 512; const g = c.getContext("2d");
+    const box = (x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
+    const grad = (y0, y1, a, b) => { const q = g.createLinearGradient(0, y0, 0, y1); q.addColorStop(0, a); q.addColorStop(1, b); return q; };
+    box(50, 50, 412, 412, 93); g.fillStyle = grad(50, 462, "#3B3B3E", "#1D1D1F"); g.fill();                     // charcoal tile
+    g.save(); g.clip(); box(51.5, 51.5, 409, 409, 91.5); g.lineWidth = 3; g.strokeStyle = grad(50, 300, "rgba(255,255,255,.16)", "rgba(255,255,255,0)"); g.stroke(); g.restore();   // a hairline of light along its top edge
+    const dot = (x, y, r, f, a) => { g.globalAlpha = a; g.beginPath(); g.arc(x, y, r, 0, 2 * Math.PI); g.fillStyle = f; g.fill(); g.globalAlpha = 1; };
+    [[123, 366, 16, .5], [187, 322, 24, .72], [267, 262, 34, 1]].forEach(([x, y, r, a]) => dot(x, y, r, "#F5F4EF", a));   // a trail of white dots that grows as it climbs
+    dot(357, 180, 48, grad(132, 228, "#FFEC66", "#FFD233"), 1);                                                          // and ends on a Daisy dot
+    return c.toDataURL("image/png"); };
+  const go = () => { const c = window.claude; if (!c || !c.use) return false;
+    c.use("desktop").then(d => { if (d && d.app && d.app.dock && d.app.dock.setIcon) return d.app.dock.setIcon(icon()); }).catch(() => {}); return true; };
+  const quiet = f => { try { return f(); } catch (_) { return true; } };
+  if (!quiet(go)) addEventListener("load", () => quiet(go), {once: true});   // Claude's bridge is there at once; one more try once the page has loaded, in case it is late
 })();
 </script>
 
