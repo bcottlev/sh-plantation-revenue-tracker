@@ -11,7 +11,9 @@ Steps
      --days N limits this to the last N dates (default: whole month).
   2. Day-of-week page: rebuild DATA_BY_LOC from data/mytime.csv with
      tools/build_dow.py and splice it into day-of-week/index.html. Aborts if
-     any row before the current month changed (that would mean a bad export).
+     any row before the current month changed (that would mean a bad export),
+     unless the only change is a late refund or discount that merge_exports.py
+     stopped counting twice; those days are printed.
   3. Re-apply the MTD/store-tiles section (tools/add_mtd_section.py).
   4. Rebuild planner/index.html (the standalone November MTD Planner copy).
 
@@ -26,6 +28,22 @@ TRACKED = {"Plantation": "plantation", "PBG East": "pbg-east", "PBG Northlake": 
 
 def loc_name(s):
     return re.split(r" \d", s)[0]
+
+def late_refund_only(prev_rows, rows, store, day):
+    """True if every ticket that changed on this store's day kept its sale and has a later row of its own.
+
+    That is what undo_double_counts() in merge_exports.py leaves behind. Anything else is a bad export.
+    """
+    pick = lambda rs: {r["Ticket ID"]: r for r in rs if loc_name(r["Location"]) == store and day_of(r) == day}
+    a, b = pick(prev_rows), pick(rows)
+    diff = [t for t in a.keys() | b.keys() if a.get(t) != b.get(t)]
+    if not diff or any(t not in a or t not in b for t in diff): return False
+    later = {r["Ticket ID"] for r in rows if loc_name(r["Location"]) == store and day_of(r) > day and r["Ticket ID"] in diff}
+    same = ("Gross Revenue", "Prepaids", "Memberships", "Services", "Products")
+    return set(diff) == later and all(a[t][c] == b[t][c] for t in diff for c in same)
+
+def day_of(r):
+    return D.datetime.strptime(r["Date"][:10].split(" ")[0], "%m/%d/%Y").date()
 
 def main(argv):
     days = int(argv[argv.index("--days") + 1]) if "--days" in argv else None
@@ -62,16 +80,21 @@ def main(argv):
     s = open(DOW).read()
     old = json.loads(re.search(r"const DATA_BY_LOC = (.*?);\n", s).group(1)); new = json.loads(mnew.group(1))
     cut = f"{m:02d}"
+    prev_rows = []
     prev_last = None                                   # last day in the previously committed data/mytime.csv
     try:
         prev = subprocess.run(["git", "-C", REPO, "show", "HEAD:data/mytime.csv"], capture_output=True, text=True, check=True).stdout
         pd = [D.datetime.strptime(r["Date"][:10].split(" ")[0], "%m/%d/%Y").date() for r in csv.DictReader(prev.splitlines())]
+        prev_rows = list(csv.DictReader(prev.splitlines()))
         prev_last = f"{max(pd):%m-%d}"
     except Exception:
         pass
     changed = [(L, r[0]) for L in old for r in old[L] if r[0] < cut and (prev_last is None or r[0] <= prev_last) and r not in new.get(L, [])]
     replaced = [(L, r[0]) for L in old for r in old[L] if r[0] < cut and prev_last and r[0] > prev_last and r not in new.get(L, [])]
     if replaced: print(f"manager-reported days replaced by MyTime: {replaced}")
+    late = [(L, md) for L, md in changed if late_refund_only(prev_rows, rows, L, D.date(y, int(md[:2]), int(md[3:])))]
+    if late: print(f"past days corrected for a refund or discount counted twice: {late}")
+    changed = [c for c in changed if c not in late]
     if changed:
         print(f"ABORT: {len(changed)} rows before {cut}/01 changed, e.g. {changed[:5]}. Check the export."); return 1
     s = re.sub(r"const DATA_BY_LOC = .*?;\n", lambda _: "const DATA_BY_LOC = " + mnew.group(1) + ";\n", s, count=1)

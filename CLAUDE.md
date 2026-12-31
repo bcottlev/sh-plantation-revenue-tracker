@@ -38,6 +38,7 @@ git add -A data day-of-week planner november stores && git commit -m "Data throu
 ```
 
 - **Merge rule:** each export replaces its own date range for its own locations.
+- **Refunds and late discounts count once, on the day they were made** (12/30). MyTime writes one row per ticket per export, so a refund made after the sale is netted into the sale-day row in one export and is its own row in a later one. `merge_exports.py` gives the sale day its amount back and prints each "double count undone" line; `refresh_pages.py` accepts a past day that changed only for this reason. A "CHECK" line means the amounts don't match: look at the ticket in MyTime. `--recheck` runs the fix without an export; tests are in `tools/test_merge_exports.py`.
 - **Late or early exports:** if an export was saved before 9 PM ET on its last date, that day may be partial and `merge_exports.py` warns. Evening save: keep the day and say it may change. Saved after midnight (the day has only a few tickets): use `--drop-open-day` to leave it out, after `git checkout -- data/mytime.csv` if it is already merged.
 - **Safety check:** `refresh_pages.py` aborts if a row from a previous month would change for a day MyTime already had. Days that only the Slack bot had entered (manager EoS revenue, after the last export) are replaced by MyTime's numbers and printed as "manager-reported days replaced". It also corrects the last week of the previous month in that month's trackers (month-end days).
 

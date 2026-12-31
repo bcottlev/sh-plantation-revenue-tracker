@@ -6,6 +6,7 @@ Work in `~/Code/sh-plantation-revenue-tracker`. Read its `CLAUDE.md` if you have
 2. **Find the exports.** The newest `revenue_time_series.*.csv` files in the Revenue Analysis folder (path in CLAUDE.md), by modified time: usually one all-store file and one with `PBG` or `PGA` in the name. Say which files you used. Never edit or delete them.
 3. **Merge.** `python3 tools/merge_exports.py <files>`.
    - If it warns that the last day may be partial, look at that day. Saved in the evening with a normal ticket count: keep it and say so in the report. Saved after midnight, or the day has only a handful of tickets: it is a nearly empty day, so redo the merge with `--drop-open-day`. Run `git checkout -- data/mytime.csv` first if the partial day is already merged.
+   - "double count undone" lines are normal: a refund or late discount that was in both the sale-day row and its own row. A "CHECK" line means the amounts don't match; look at that ticket and tell Bryan.
    - If an export has the same rows as the last one merged, say nothing changed and stop.
 4. **Refresh.** `python3 tools/refresh_pages.py`.
    - It prints "manager-reported days replaced by MyTime" when the Slack bot had entered a day from a manager's EoS report and MyTime now has the real number. That is normal.
